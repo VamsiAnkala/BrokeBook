@@ -15,7 +15,7 @@ import { Logo } from '../../shared/logo';
           <span class="relative rounded-2xl p-0.5 transition" [class]="current()?.key === s.key ? 'bg-gradient-to-br from-violet to-cyan' : ''">
             <app-logo [name]="s.name" [size]="54" />
             @if (subscribed().has(s.key)) {
-              <span class="pop absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-[#12121f] bg-mint text-ink">
+              <span class="pop absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-sheet bg-mint text-ink">
                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
               </span>
             }

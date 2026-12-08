@@ -5,7 +5,6 @@ import { isBefore, parseISO, startOfDay } from 'date-fns';
 import { Composer } from '../../core/data/composer';
 import { DataStore } from '../../core/data/data-store';
 import { effectiveAnnualRate } from '../../core/finance/finance';
-import { confetti } from '../../shared/confetti';
 import { InrPipe } from '../../shared/inr';
 import { Ring } from '../../shared/ring';
 
@@ -13,9 +12,9 @@ import { Ring } from '../../shared/ring';
   selector: 'app-emi-detail',
   imports: [InrPipe, DatePipe, RouterLink, Ring],
   template: `
-    <a routerLink="/emis" class="rise mb-4 inline-flex items-center gap-1 text-sm text-white/60 active:opacity-60">
+    <a [routerLink]="isLoan() ? '/loans' : '/emis'" class="rise mb-4 inline-flex items-center gap-1 text-sm text-white/60 active:opacity-60">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
-      EMIs
+      {{ isLoan() ? 'Loans' : 'EMIs' }}
     </a>
 
     @if (view(); as v) {
@@ -45,28 +44,24 @@ import { Ring } from '../../shared/ring';
         }
       </section>
 
-      <div class="mt-4 flex gap-2.5">
-        @if (v.emi.status === 'active' && v.next) {
-          <button class="btn btn-primary flex-1" (click)="toggle(v.next)">Mark EMI {{ v.next.no }} paid</button>
-        }
-        <button class="btn btn-ghost" (click)="composer.open('emi', v.emi.id)">Edit</button>
-      </div>
+      <button class="btn btn-ghost mt-4 w-full" (click)="composer.open(v.emi.kind === 'loan' ? 'loan' : 'emi', v.emi.id)">{{ v.emi.kind === 'loan' ? 'Edit loan' : 'Edit EMI' }}</button>
 
-      <h2 class="mt-8 mb-3 text-lg font-bold">Schedule</h2>
+      <h2 class="mt-8 text-lg font-bold">Schedule</h2>
+      <p class="mb-3 text-xs text-white/45">Each EMI is marked paid automatically on its due date.</p>
       <ul class="space-y-2">
         @for (i of v.rows; track i.id) {
           <li class="glass flex items-center gap-3 rounded-2xl p-3" [class.opacity-55]="i.paid_at">
-            <button
-              type="button" class="grid h-9 w-9 shrink-0 place-items-center rounded-full border transition active:scale-90"
+            <span
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full border"
               [class]="i.paid_at ? 'bg-mint border-mint' : 'border-white/25'"
-              [attr.aria-label]="i.paid_at ? 'Mark unpaid' : 'Mark paid'" (click)="toggle(i)"
+              [attr.aria-label]="i.paid_at ? 'Paid' : 'Not paid yet'" role="img"
             >
               @if (i.paid_at) {
-                <svg class="pop h-4 w-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+                <svg class="h-4 w-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
               } @else {
                 <span class="text-xs text-white/50">{{ i.no }}</span>
               }
-            </button>
+            </span>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-semibold">{{ i.due | date: 'd MMM y' }}</p>
               <p class="text-[11px] text-white/45">Principal {{ i.principal | inr }} · Interest {{ i.interest | inr }}</p>
@@ -85,10 +80,10 @@ import { Ring } from '../../shared/ring';
         } @else if (v.emi.status === 'foreclosed') {
           <button class="btn btn-ghost flex-1 !text-sm" (click)="setStatus('active')">Reopen</button>
         }
-        <button class="btn btn-danger flex-1 !text-sm" (click)="remove()">{{ confirming() ? 'Tap again to delete' : 'Delete EMI' }}</button>
+        <button class="btn btn-danger flex-1 !text-sm" (click)="remove()">{{ confirming() ? 'Tap again to delete' : v.emi.kind === 'loan' ? 'Delete loan' : 'Delete EMI' }}</button>
       </div>
     } @else if (store.loaded()) {
-      <p class="glass rounded-2xl p-6 text-center text-white/60">This EMI doesn't exist any more.</p>
+      <p class="glass rounded-2xl p-6 text-center text-white/60">This {{ isLoan() ? 'loan' : 'EMI' }} doesn't exist any more.</p>
     }
   `,
 })
@@ -99,6 +94,7 @@ export class EmiDetail {
 
   readonly id = input.required<string>();
   protected readonly confirming = signal(false);
+  protected readonly isLoan = computed(() => this.store.emis().find((e) => e.id === this.id())?.kind === 'loan');
 
   protected readonly view = computed(() => {
     const emi = this.store.emis().find((e) => e.id === this.id());
@@ -119,14 +115,14 @@ export class EmiDetail {
       rows,
       paid,
       pct: emi.tenure_months ? (paid / emi.tenure_months) * 100 : 0,
-      next: rows.find((r) => !r.paid_at),
       left: rows.filter((r) => !r.paid_at).reduce((s, r) => s + r.total, 0),
-      cardName: card ? `${card.bank} ${card.name} •••• ${card.last4}` : 'No card linked',
+      cardName: emi.kind === 'loan' ? (emi.bank ?? 'Bank loan') : card ? `${card.bank} ${card.name} •••• ${card.last4}` : 'No card linked',
       stats: [
         { label: 'Loan amount', value: pi.transform(emi.principal) },
         { label: 'Interest rate', value: `${emi.interest_rate}% p.a.` },
         { label: 'Total interest', value: pi.transform(interest) },
         { label: 'Total payable', value: pi.transform(emi.principal + interest + emi.processing_fee) },
+        ...(emi.kind === 'loan' && emi.due_day ? [{ label: 'EMI due on', value: `the ${emi.due_day}${ordinal(emi.due_day)} of each month` }] : []),
         ...(emi.processing_fee > 0
           ? [
               { label: 'Processing fee', value: pi.transform(emi.processing_fee) },
@@ -137,21 +133,18 @@ export class EmiDetail {
     };
   });
 
-  protected async toggle(inst: { id: string }): Promise<void> {
-    const full = this.store.installments().find((i) => i.id === inst.id);
-    if (!full) return;
-    if ((await this.store.toggleInstallment(full)) === 'completed') {
-      confetti();
-      this.store.notify('Fully paid off. Nice work 🎉');
-    }
-  }
-
   protected async setStatus(status: 'active' | 'foreclosed'): Promise<void> {
     await this.store.updateEmi(this.id(), { status });
   }
 
   protected async remove(): Promise<void> {
     if (!this.confirming()) return this.confirming.set(true);
-    if (await this.store.deleteEmi(this.id())) await this.router.navigateByUrl('/emis');
+    const toLoans = this.isLoan();
+    if (await this.store.deleteEmi(this.id())) await this.router.navigateByUrl(toLoans ? '/loans' : '/emis');
   }
+}
+
+function ordinal(day: number): string {
+  if (day % 100 >= 11 && day % 100 <= 13) return 'th';
+  return ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[day % 10] ?? 'th';
 }

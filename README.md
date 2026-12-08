@@ -23,14 +23,45 @@ Without Supabase keys the app shows demo data (read-only).
 1. Supabase > Authentication > Users > **Add user** > email + password, tick **Auto Confirm User**.
 2. Supabase > Authentication > Sign In / Providers > turn **off** "Allow new users to sign up".
 3. Run the app, sign in, and check you can see and save data.
-4. Edit the email in `supabase/lockdown.sql` and run it in the SQL editor. This removes anonymous
-   access and limits every table to that one email.
+4. Run `supabase/lockdown.sql` in the SQL editor. This removes anonymous access and limits every table to
+   the first account created in the project (yours). There is no email to edit.
 
 Until step 4 the tables are open to anyone holding the anon key (which is in the bundle).
 
 ## Deploy to Netlify
 
 Connect the repo. `netlify.toml` already sets the build command, publish directory and SPA redirect.
+
+## Theme
+
+Light mode is the default. The sun/moon button on Home and the login screen switches to dark; the choice is
+remembered per device. All colours live in the CSS variables at the top of `src/styles.css` (`data-theme`
+selects the set), so the palette can be changed in one place.
+
+## Loans
+
+The Loans tab is for bank loans with a fixed monthly EMI. You enter the bank, EMI amount, interest rate, tenure,
+start date and due day. The loan amount is worked out from those unless you type it in. The app builds the whole
+schedule: the first EMI is the first due day on or after the start date, and every EMI whose date has already
+passed is counted as done, so "paid so far" is never typed by hand. Loans are stored with card EMIs in the
+`emis` table (run `supabase/add-loans.sql` once to add the columns) and share auto-pay, the detail page and the
+totals on Home and Insights.
+
+## Auto-paid EMIs
+
+Every instalment is marked paid automatically once its due date arrives (today counts). This runs whenever the
+app loads or comes back to the foreground, so the app catches up as soon as you open it. When the last
+instalment is paid the EMI closes itself. EMIs marked foreclosed are never touched. To record an early
+payment or undo one, open the EMI, tap Edit EMI and use the Payments section. Instalments that are already due
+cannot be un-paid.
+
+## App lock (PIN)
+
+The padlock button on Home sets a 4 or 6 digit PIN for the current device. The app then asks for it on every
+open, after you have been away longer than the auto-lock time, and covers the screen when you switch apps.
+The PIN is stored only on that device as a salted hash (nothing goes to Supabase). It stops someone using your
+unlocked phone; the real protection for your data is still the Supabase login. After 3 wrong tries you wait 30
+seconds, and after 5 the app signs you out and removes the PIN, so the account password is needed again.
 
 ## Card pictures and logos
 

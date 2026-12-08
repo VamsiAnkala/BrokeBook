@@ -1,25 +1,86 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-ink: #07070d;
-  --color-surface: #10101c;
-  --color-violet: #7c5cff;
-  --color-cyan: #22d3ee;
-  --color-pink: #f472b6;
-  --color-amber: #fbbf24;
-  --color-mint: #34d399;
-  --animate-float: float 14s ease-in-out infinite;
-  @keyframes float {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(30px, -40px, 0) scale(1.12); }
-  }
+/*
+ * Theme. Every colour comes from the CSS variables below, which switch with <html data-theme="dark|light">.
+ * Tailwind's "white" is remapped to the theme's text colour, so classes like text-white/50 and bg-white/10
+ * adapt to light mode automatically. Legacy colour names are kept and now point at the Aurora palette:
+ *   violet = primary accent (teal)   cyan = sky   mint = success (green)   pink = error   amber = warning
+ */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-white: var(--fg);
+  /* Text/icons that sit on bright accent fills: dark ink in dark mode, white in light mode. */
+  --color-ink: var(--on-accent);
+  --color-page: var(--page);
+  --color-sheet: var(--sheet);
+  --color-violet: var(--c-primary);
+  --color-cyan: var(--c-sky);
+  --color-lime: var(--c-lime);
+  --color-mint: var(--c-ok);
+  --color-pink: var(--c-err);
+  --color-amber: var(--c-warn);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fg-rgb: 232 252 248;
+  --fg: rgb(var(--fg-rgb));
+  --on-accent: #03201c;
+  --page: #03100f;
+  --sheet: #08191a;
+  --c-primary: #2dd4bf;
+  --c-lime: #bef264;
+  --c-sky: #38bdf8;
+  --c-ok: #4ade80;
+  --c-err: #fb7185;
+  --c-warn: #fbbf24;
+  --glass-a: rgb(255 255 255 / 0.09);
+  --glass-b: rgb(255 255 255 / 0.03);
+  --glass-border: rgb(255 255 255 / 0.11);
+  --glass-shadow: 0 12px 40px -14px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --field-bg: rgb(255 255 255 / 0.06);
+  --field-border: rgb(255 255 255 / 0.12);
+  --glow: rgb(45 212 191 / 0.55);
+  --aurora-base: radial-gradient(120% 90% at 50% -10%, #0b2f2c 0%, #03100f 62%);
+  --blob-1: rgb(45 212 191 / 0.55);
+  --blob-2: rgb(190 242 100 / 0.3);
+  --blob-3: rgb(56 189 248 / 0.5);
+  --blob-4: rgb(20 184 166 / 0.38);
+  --grain: 0.07;
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg-rgb: 6 40 44;
+  --on-accent: #ffffff;
+  --page: #eefaf7;
+  --sheet: #fbfffe;
+  --c-primary: #0d9488;
+  --c-lime: #65a30d;
+  --c-sky: #0284c7;
+  --c-ok: #15803d;
+  --c-err: #e11d48;
+  --c-warn: #b45309;
+  --glass-a: rgb(255 255 255 / 0.8);
+  --glass-b: rgb(255 255 255 / 0.55);
+  --glass-border: rgb(6 40 44 / 0.08);
+  --glass-shadow: 0 14px 40px -16px rgb(8 80 76 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.95);
+  --field-bg: rgb(6 40 44 / 0.045);
+  --field-border: rgb(6 40 44 / 0.13);
+  --glow: rgb(13 148 136 / 0.4);
+  --aurora-base: radial-gradient(120% 90% at 50% -10%, #d3f6ec 0%, #eefaf7 62%);
+  --blob-1: rgb(45 212 191 / 0.45);
+  --blob-2: rgb(190 242 100 / 0.55);
+  --blob-3: rgb(125 211 252 / 0.6);
+  --blob-4: rgb(94 234 212 / 0.4);
+  --grain: 0;
 }
 
 html, body {
   height: 100%;
-  background: var(--color-ink);
-  color: #eceef6;
+  background: var(--page);
+  color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
@@ -27,83 +88,164 @@ html, body {
 
 body { -webkit-tap-highlight-color: transparent; }
 
+/* ---------- Animated aurora background ---------- */
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--aurora-base); }
+.aurora i { position: absolute; display: block; border-radius: 9999px; will-change: transform, opacity; }
+.aurora .b1 { width: 90vmax; height: 90vmax; left: -34vmax; top: -40vmax; background: radial-gradient(circle, var(--blob-1), transparent 62%); animation: drift-a 28s ease-in-out infinite, breathe 15s ease-in-out infinite; }
+.aurora .b2 { width: 80vmax; height: 80vmax; right: -36vmax; top: 6vmax; background: radial-gradient(circle, var(--blob-3), transparent 62%); animation: drift-b 34s ease-in-out infinite, breathe 19s ease-in-out -6s infinite; }
+.aurora .b3 { width: 85vmax; height: 85vmax; left: -22vmax; bottom: -48vmax; background: radial-gradient(circle, var(--blob-2), transparent 62%); animation: drift-c 31s ease-in-out infinite, breathe 17s ease-in-out -11s infinite; }
+.aurora .b4 { width: 70vmax; height: 70vmax; right: -24vmax; bottom: -30vmax; background: radial-gradient(circle, var(--blob-4), transparent 62%); animation: drift-a 40s ease-in-out -14s infinite reverse, breathe 23s ease-in-out -3s infinite; }
+.aurora::after {
+  content: ""; position: absolute; inset: 0; opacity: var(--grain);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@keyframes drift-a { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(22vmax, 14vmax, 0) scale(1.14); } 66% { transform: translate3d(8vmax, 30vmax, 0) scale(0.94); } }
+@keyframes drift-b { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 40% { transform: translate3d(-26vmax, 18vmax, 0) scale(1.18); } 75% { transform: translate3d(-10vmax, -14vmax, 0) scale(0.92); } }
+@keyframes drift-c { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 30% { transform: translate3d(28vmax, -16vmax, 0) scale(1.12); } 70% { transform: translate3d(12vmax, 10vmax, 0) scale(1.2); } }
+@keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* ---------- Surfaces ---------- */
 .glass {
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03));
-  border: 1px solid rgb(255 255 255 / 0.09);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: 0 10px 40px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  background: linear-gradient(145deg, var(--glass-a), var(--glass-b));
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: var(--glass-shadow);
 }
 
+/* Animated gradient text for page titles. */
 .text-gradient {
-  background: linear-gradient(120deg, #fff 10%, #b6a4ff 55%, #67e8f9);
+  background: linear-gradient(100deg, var(--c-sky), var(--c-primary) 35%, var(--c-lime) 65%, var(--c-sky));
+  background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: text-flow 9s linear infinite;
 }
+@keyframes text-flow { to { background-position: 166.6667% 0; } }
+/* Seamless loop: the end position must equal one full gradient period (size 250% -> 166.67%, size 200% -> 200%). */
+@keyframes btn-flow { to { background-position: 200% 0; } }
 
-html { color-scheme: dark; }
+/* Rotating light around a card edge. */
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.glow-ring { position: relative; }
+.glow-ring::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--angle), transparent 0 55%, var(--c-primary) 70%, var(--c-lime) 82%, var(--c-sky) 92%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-angle 7s linear infinite;
+}
+@keyframes spin-angle { to { --angle: 360deg; } }
 
-/* Form controls */
-.label { display: block; margin: 0 0 0.35rem 0.25rem; font-size: 0.75rem; color: rgb(255 255 255 / 0.55); }
+/* ---------- Form controls ---------- */
+.label { display: block; margin: 0 0 0.35rem 0.25rem; font-size: 0.75rem; font-weight: 500; color: rgb(var(--fg-rgb) / 0.58); }
 .field {
   width: 100%;
   border-radius: 1rem;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(255 255 255 / 0.06);
+  border: 1px solid var(--field-border);
+  background: var(--field-bg);
   padding: 0.8rem 1rem;
-  color: #fff;
+  color: var(--fg);
   font-size: 16px; /* 16px stops iOS Safari zooming on focus */
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
 }
-.field:focus { border-color: var(--color-violet); box-shadow: 0 0 0 3px rgb(124 92 255 / 0.25); }
-.field::placeholder { color: rgb(255 255 255 / 0.3); }
-select.field option { background: #12121f; }
+.field:focus { border-color: var(--c-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-primary) 22%, transparent); }
+.field::placeholder { color: rgb(var(--fg-rgb) / 0.32); }
+select.field option { background: var(--sheet); color: var(--fg); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   border-radius: 1rem; padding: 0.85rem 1.25rem; font-weight: 700; font-size: 0.95rem;
-  transition: transform 0.15s, opacity 0.2s;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.2s, box-shadow 0.3s;
 }
-.btn:active { transform: scale(0.96); }
+.btn:active { transform: scale(0.95); }
 .btn:disabled { opacity: 0.4; }
-.btn-primary { background: linear-gradient(120deg, var(--color-violet), #4f8cff 60%, var(--color-cyan)); color: #fff; box-shadow: 0 8px 28px -8px rgb(124 92 255 / 0.7); }
-.btn-ghost { background: rgb(255 255 255 / 0.08); color: #fff; }
-.btn-danger { background: rgb(244 114 182 / 0.15); color: var(--color-pink); }
+.btn-primary {
+  background: linear-gradient(120deg, var(--c-primary), var(--c-sky) 33%, var(--c-lime) 66%, var(--c-primary));
+  background-size: 200% 100%;
+  color: var(--on-accent);
+  box-shadow: 0 10px 28px -10px var(--glow);
+  animation: btn-flow 9s linear infinite;
+}
+.btn-ghost { background: rgb(var(--fg-rgb) / 0.08); color: var(--fg); }
+.btn-danger { background: color-mix(in srgb, var(--c-err) 15%, transparent); color: var(--c-err); }
 
-/* Bottom sheet */
+/* ---------- Bottom sheet ---------- */
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
-.sheet-in { animation: sheet-in 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-.sheet-out { animation: sheet-out 260ms cubic-bezier(0.4, 0, 1, 1) forwards; }
-.fade-in { animation: fade-in 300ms ease backwards; }
-.fade-out { animation: fade-out 260ms ease forwards; }
+.sheet-in { animation: sheet-in 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.sheet-out { animation: sheet-out 320ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+.fade-in { animation: fade-in 400ms ease backwards; }
+.fade-out { animation: fade-out 320ms ease forwards; }
 
-/* Skeleton shimmer */
-.shimmer { position: relative; overflow: hidden; background: rgb(255 255 255 / 0.05); }
+/* ---------- Loading, pop, keypad ---------- */
+.shimmer { position: relative; overflow: hidden; background: rgb(var(--fg-rgb) / 0.06); }
 .shimmer::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.09) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, rgb(var(--fg-rgb) / 0.1) 50%, transparent 80%);
   transform: translateX(-100%); animation: shimmer 1.4s infinite;
 }
 @keyframes shimmer { to { transform: translateX(100%); } }
 
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
-.pop { animation: pop 380ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pop { animation: pop 450ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* Page transitions via the View Transitions API (enabled in the router). */
-@keyframes page-out { to { opacity: 0; transform: translateY(-10px) scale(0.985); filter: blur(6px); } }
-@keyframes page-in { from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); } }
+.pad-key {
+  width: 72px; height: 72px; border-radius: 9999px;
+  display: grid; place-items: center;
+  font-size: 1.65rem; font-weight: 600; color: var(--fg);
+  background: rgb(var(--fg-rgb) / 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.09);
+  transition: transform 0.15s, background 0.15s;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.pad-key:active { transform: scale(0.9); background: color-mix(in srgb, var(--c-primary) 30%, transparent); }
+.pad-key:disabled { opacity: 0.35; }
 
-::view-transition-old(root) { animation: 220ms cubic-bezier(0.4, 0, 1, 1) both page-out; }
-::view-transition-new(root) { animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) both page-in; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+.shake { animation: shake 420ms ease; }
 
-/* Staggered entrance: set --i on each child. */
-.rise { animation: rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+/* Floating add button: gentle pulse ring. */
+.fab-pulse::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 2px solid var(--c-primary); opacity: 0; animation: fab-ping 3.2s ease-out infinite;
+}
+@keyframes fab-ping { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+
+/* ---------- Entrance choreography ---------- */
+.rise { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(30px) scale(0.97); filter: blur(8px); } }
+
+/* ---------- Page transitions (View Transitions API, enabled in the router) ----------
+ * Each tab change takes about 1.2s: the old page drifts away and blurs while the new one glides in.
+ * Direction follows the tab order (data-nav is set by the router hook). The tab bar and add button
+ * have their own transition names so they stay put instead of fading with the page. */
+@keyframes vt-out-fwd { to { opacity: 0; transform: translateX(-11%) scale(0.94); filter: blur(10px); } }
+@keyframes vt-in-fwd { from { opacity: 0; transform: translateX(15%) scale(0.96); filter: blur(14px); } }
+@keyframes vt-out-back { to { opacity: 0; transform: translateX(11%) scale(0.94); filter: blur(10px); } }
+@keyframes vt-in-back { from { opacity: 0; transform: translateX(-15%) scale(0.96); filter: blur(14px); } }
+
+::view-transition-old(root) { animation: 650ms cubic-bezier(0.7, 0, 0.84, 0) both vt-out-fwd; }
+::view-transition-new(root) { animation: 1250ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in-fwd; }
+html[data-nav="back"]::view-transition-old(root) { animation-name: vt-out-back; }
+html[data-nav="back"]::view-transition-new(root) { animation-name: vt-in-back; }
+
+html:not(.theme-switching) .app-nav { view-transition-name: app-nav; }
+html:not(.theme-switching) .app-fab { view-transition-name: app-fab; }
+::view-transition-group(app-nav), ::view-transition-group(app-fab) { animation: none; }
+::view-transition-old(app-nav), ::view-transition-old(app-fab) { display: none; }
+::view-transition-new(app-nav), ::view-transition-new(app-fab) { animation: none; }
+
+/* Light/dark switch: the new theme is revealed as a circle growing from the toggle (animated in JS). */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-switching::view-transition-old(root) { z-index: 1; }
+html.theme-switching::view-transition-new(root) { z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::view-transition-old(root), ::view-transition-new(root) {
@@ -111,4 +253,5 @@ select.field option { background: #12121f; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .aurora i { animation: none !important; }
 }

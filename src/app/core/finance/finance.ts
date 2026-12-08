@@ -1,6 +1,44 @@
 import { addMonths, startOfDay } from 'date-fns';
 import { CYCLE_MONTHS, Cycle, Paise, ScheduleRow } from './types';
 
+/** Loan amount implied by a known EMI, rate and tenure (the inverse of emiAmount). */
+export function principalFromEmi(emi: Paise, annualRatePct: number, months: number): Paise {
+  if (months <= 0) throw new Error('months must be positive');
+  const r = annualRatePct / 12 / 100;
+  if (r === 0) return emi * months;
+  return Math.round((emi * (1 - Math.pow(1 + r, -months))) / r);
+}
+
+/**
+ * Schedule for a loan whose EMI is fixed by the bank (usually a whole rupee amount), rather than recomputed.
+ * Interest each month is on the balance; the last row clears whatever is left so the balance ends at exactly 0.
+ */
+export function buildScheduleFromEmi(principal: Paise, annualRatePct: number, months: number, emi: Paise): ScheduleRow[] {
+  const r = annualRatePct / 12 / 100;
+  const rows: ScheduleRow[] = [];
+  let balance = principal;
+  for (let no = 1; no <= months; no++) {
+    const interest = Math.round(balance * r);
+    const prin = no === months ? balance : Math.max(0, emi - interest);
+    balance -= prin;
+    rows.push({ no, principal: prin, interest, total: prin + interest, balance });
+  }
+  return rows;
+}
+
+/**
+ * Dates of each EMI: the first is the first due day on or after the start date, then every month on that day.
+ * A due day of 29-31 falls on the last day of shorter months, without drifting in later months.
+ */
+export function emiDates(start: Date, dueDay: number, count: number): Date[] {
+  const day = Math.min(31, Math.max(1, Math.round(dueDay)));
+  const on = (year: number, month: number) => new Date(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
+  const from = startOfDay(start);
+  let month = from.getMonth();
+  if (on(from.getFullYear(), month) < from) month += 1;
+  return Array.from({ length: count }, (_, k) => on(from.getFullYear(), month + k));
+}
+
 /** Standard reducing-balance EMI, rounded to the nearest paisa. */
 export function emiAmount(principal: Paise, annualRatePct: number, months: number): Paise {
   if (months <= 0) throw new Error('months must be positive');

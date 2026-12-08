@@ -9,9 +9,9 @@ const rs = (n: number) => n * 100;
 export function demoData() {
   const now = new Date();
   const cards: Card[] = [
-    { id: 'c1', name: 'Infinia', bank: 'HDFC', last4: '4821', network: 'visa', billing_day: 12, due_day: 2, credit_limit: rs(500000), color: '#7c5cff', card_number: null, expiry: null },
-    { id: 'c2', name: 'Amazon Pay', bank: 'ICICI', last4: '9034', network: 'visa', billing_day: 20, due_day: 8, credit_limit: rs(250000), color: '#22d3ee', card_number: null, expiry: null },
-    { id: 'c3', name: 'SimplyCLICK', bank: 'SBI', last4: '1177', network: 'mastercard', billing_day: 5, due_day: 25, credit_limit: rs(150000), color: '#f472b6', card_number: null, expiry: null },
+    { id: 'c1', name: 'Infinia', bank: 'HDFC', last4: '4821', network: 'visa', billing_day: 12, due_day: 2, color: '#7c5cff', card_number: null, expiry: null },
+    { id: 'c2', name: 'Amazon Pay', bank: 'ICICI', last4: '9034', network: 'visa', billing_day: 20, due_day: 8, color: '#22d3ee', card_number: null, expiry: null },
+    { id: 'c3', name: 'SimplyCLICK', bank: 'SBI', last4: '1177', network: 'mastercard', billing_day: 5, due_day: 25, color: '#f472b6', card_number: null, expiry: null },
   ];
 
   const emiSpecs = [

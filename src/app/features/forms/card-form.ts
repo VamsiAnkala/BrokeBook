@@ -5,10 +5,9 @@ import { detectNetwork, digitsOnly, formatCardNumber, formatExpiryInput, isExpir
 import { Composer } from '../../core/data/composer';
 import { DataStore } from '../../core/data/data-store';
 import { CardFace } from '../../shared/card-face';
-import { paiseToInput, toPaise } from '../../shared/inr';
 import { Sheet } from '../../shared/sheet';
 
-const COLORS = ['#7c5cff', '#22d3ee', '#f472b6', '#fbbf24', '#34d399', '#fb923c', '#4f8cff', '#94a3b8'];
+const COLORS = ['#14b8a6', '#38bdf8', '#a3e635', '#fbbf24', '#fb7185', '#a78bfa', '#4f8cff', '#94a3b8'];
 const OTHER = 'other';
 const CUSTOM = 'custom';
 
@@ -51,7 +50,7 @@ const CUSTOM = 'custom';
             <div class="flex flex-wrap gap-2.5 px-1">
               @for (c of colors; track c) {
                 <button
-                  type="button" class="h-9 w-9 rounded-full ring-offset-2 ring-offset-[#12121f] transition active:scale-90"
+                  type="button" class="h-9 w-9 rounded-full ring-offset-2 ring-offset-sheet transition active:scale-90"
                   [style.background]="c" [class.ring-2]="color() === c" [class.ring-white]="color() === c"
                   (click)="color.set(c)" [attr.aria-label]="'Colour ' + c"
                 ></button>
@@ -89,7 +88,6 @@ const CUSTOM = 'custom';
           <div><label class="label">Bill generated on (day)</label><input class="field" inputmode="numeric" placeholder="12" [(ngModel)]="billingDay" /></div>
           <div><label class="label">Payment due on (day)</label><input class="field" inputmode="numeric" placeholder="2" [(ngModel)]="dueDay" /></div>
         </div>
-        <div><label class="label">Credit limit (₹)</label><input class="field" inputmode="decimal" placeholder="2,00,000" [(ngModel)]="limit" /></div>
         <p class="px-1 text-[11px] text-white/35">The card picture is a styled look-alike of the selected card, not the bank's own artwork.</p>
       </div>
 
@@ -138,7 +136,6 @@ export class CardForm {
   protected readonly network = signal(this.existing?.network ?? 'visa');
   protected readonly billingDay = signal(String(this.existing?.billing_day ?? ''));
   protected readonly dueDay = signal(String(this.existing?.due_day ?? ''));
-  protected readonly limit = signal(paiseToInput(this.existing?.credit_limit));
   protected readonly color = signal(this.existing?.color ?? COLORS[0]);
 
   protected readonly designs = computed(() => designsFor(this.bankKey()));
@@ -221,7 +218,6 @@ export class CardForm {
       expiry: this.expiry() || null,
       billing_day: day(this.billingDay()),
       due_day: day(this.dueDay()),
-      credit_limit: this.limit() ? toPaise(this.limit()) : null,
       color: this.color(),
     };
     const ok = this.id ? await this.store.updateCard(this.id, payload) : await this.store.addCard(payload);

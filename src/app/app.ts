@@ -8,53 +8,56 @@ import { DataStore } from './core/data/data-store';
 import { AddPicker } from './features/forms/add-picker';
 import { CardForm } from './features/forms/card-form';
 import { EmiForm } from './features/forms/emi-form';
+import { LoanForm } from './features/forms/loan-form';
 import { ShareCard } from './features/forms/share-card';
 import { SubscriptionForm } from './features/forms/subscription-form';
+import { LockScreen } from './features/lock/lock-screen';
+import { LockSettings } from './features/lock/lock-settings';
+import { MoreMenu } from './features/more/more-menu';
+import { AppLock } from './core/security/app-lock';
+import { ThemeService } from './core/theme/theme';
 
 const TABS = [
   { path: '/home', label: 'Home', icon: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
   { path: '/emis', label: 'EMIs', icon: 'M3 6h18M3 12h18M3 18h12' },
+  { path: '/loans', label: 'Loans', icon: 'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18' },
   { path: '/subscriptions', label: 'Subs', icon: 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4' },
   { path: '/cards', label: 'Cards', icon: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18' },
-  { path: '/insights', label: 'Insights', icon: 'M4 20V10M10 20V4M16 20v-8M22 20H2' },
 ];
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, AddPicker, CardForm, EmiForm, SubscriptionForm, ShareCard],
+  imports: [RouterOutlet, RouterLink, AddPicker, CardForm, EmiForm, LoanForm, SubscriptionForm, ShareCard, LockScreen, LockSettings, MoreMenu],
   template: `
-    <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-      <div class="animate-float absolute -top-32 -left-24 h-96 w-96 rounded-full bg-violet/30 blur-3xl"></div>
-      <div class="animate-float absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-cyan/20 blur-3xl [animation-delay:-5s]"></div>
-      <div class="animate-float absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-pink/20 blur-3xl [animation-delay:-9s]"></div>
-    </div>
+    <div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
-    <main class="relative mx-auto min-h-dvh max-w-md px-4 pt-[max(1.25rem,env(safe-area-inset-top))]" [class.pb-36]="showChrome()" [class.pb-8]="!showChrome()">
+    <main class="relative mx-auto min-h-dvh max-w-md px-4 pt-[max(1.25rem,env(safe-area-inset-top))]" [class.pb-36]="showChrome()" [class.pb-8]="!showChrome()" [attr.inert]="lock.showOverlay() ? '' : null">
       <router-outlet />
     </main>
 
     @if (showChrome()) {
       <button
         type="button" aria-label="Add"
-        class="fixed right-[max(1.25rem,calc(50%-12.5rem))] bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.25rem)] z-20 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet to-cyan text-white shadow-[0_10px_30px_-6px_rgb(124_92_255/0.8)] transition active:scale-90"
+        class="app-fab fab-pulse fixed right-[max(1.25rem,calc(50%-12.5rem))] bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.5rem)] z-20 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet via-cyan to-lime text-ink shadow-[0_12px_32px_-6px_var(--glow)] transition duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] hover:scale-105 active:scale-90"
         (click)="composer.open('picker')"
       >
-        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </button>
 
-      <nav class="glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-3xl p-1.5">
+      <nav class="app-nav glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-[1.75rem] p-1.5">
         <div
-          class="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-2xl bg-white/12 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          class="absolute inset-y-1.5 left-1.5 rounded-[1.25rem] bg-gradient-to-br from-violet/30 to-cyan/20 ring-1 ring-white/10 transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+          [style.width]="'calc((100% - 0.75rem) / ' + tabs.length + ')'"
           [style.transform]="'translateX(' + activeIndex() * 100 + '%)'"
           [style.opacity]="activeIndex() < 0 ? 0 : 1"
         ></div>
         @for (tab of tabs; track tab.path; let i = $index) {
           <a
             [routerLink]="tab.path"
-            class="relative flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-medium transition active:scale-90"
+            class="relative flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition duration-500 active:scale-90"
             [class]="activeIndex() === i ? 'text-white' : 'text-white/50'"
           >
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="tab.icon" /></svg>
+            <svg class="h-5 w-5 transition-all duration-500" [class]="activeIndex() === i ? 'scale-110 text-violet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="tab.icon" /></svg>
             {{ tab.label }}
           </a>
         }
@@ -64,9 +67,16 @@ const TABS = [
         @case ('picker') { @defer { <app-add-picker /> } }
         @case ('card') { @defer { <app-card-form /> } }
         @case ('emi') { @defer { <app-emi-form /> } }
+        @case ('loan') { @defer { <app-loan-form /> } }
         @case ('subscription') { @defer { <app-subscription-form /> } }
         @case ('share') { @defer { <app-share-card /> } }
+        @case ('lock') { @defer { <app-lock-settings /> } }
+        @case ('more') { @defer { <app-more-menu /> } }
       }
+    }
+
+    @if (lock.showOverlay()) {
+      <app-lock-screen />
     }
 
     @if (store.toast(); as t) {
@@ -84,6 +94,9 @@ export class App {
   protected readonly tabs = TABS;
   protected readonly composer = inject(Composer);
   protected readonly store = inject(DataStore);
+  protected readonly lock = inject(AppLock);
+  // Injected so the saved theme is applied as soon as the app starts.
+  protected readonly theme = inject(ThemeService);
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
@@ -99,6 +112,11 @@ export class App {
   protected readonly activeIndex = computed(() => this.tabs.findIndex((t) => this.url().startsWith(t.path)));
 
   constructor() {
+    // Close any open sheet when the app locks, so nothing (or a second keypad) stays active behind the lock screen.
+    effect(() => {
+      if (this.lock.locked()) this.composer.close();
+    });
+
     let wasSignedIn = false;
     effect(() => {
       const signedIn = this.auth.authenticated();

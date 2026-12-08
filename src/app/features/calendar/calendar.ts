@@ -27,7 +27,7 @@ import { InrPipe } from '../../shared/inr';
             type="button" class="relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition active:scale-90"
             [class]="isSelected(d.date) ? 'bg-white/15 font-bold' : ''" (click)="selected.set(d.date)"
           >
-            <span [class]="isToday(d.date) ? 'grid h-7 w-7 place-items-center rounded-full bg-violet font-bold' : ''">{{ d.date | date: 'd' }}</span>
+            <span [class]="isToday(d.date) ? 'grid h-7 w-7 place-items-center rounded-full bg-violet font-bold text-ink' : ''">{{ d.date | date: 'd' }}</span>
             <span class="absolute bottom-1 flex gap-0.5">
               @for (e of d.events.slice(0, 3); track $index) {
                 <i class="h-1.5 w-1.5 rounded-full" [style.background]="e.color" [class.opacity-30]="e.paid"></i>

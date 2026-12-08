@@ -2,7 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { differenceInCalendarDays } from 'date-fns';
-import { Auth } from '../../core/auth/auth';
+import { AppLock } from '../../core/security/app-lock';
+import { ThemeToggle } from '../../core/theme/theme-toggle';
 import { Composer } from '../../core/data/composer';
 import { DataStore } from '../../core/data/data-store';
 import { Summary } from '../../core/data/summary';
@@ -10,10 +11,11 @@ import { CountUp } from '../../shared/count-up';
 import { InrPipe } from '../../shared/inr';
 import { Logo } from '../../shared/logo';
 import { Skeleton } from '../../shared/skeleton';
+import { Analytics } from '../analytics/analytics';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CountUp, InrPipe, DatePipe, RouterLink, Skeleton, Logo],
+  imports: [CountUp, InrPipe, DatePipe, RouterLink, Skeleton, Logo, Analytics, ThemeToggle],
   template: `
     <header class="rise mb-6 flex items-center justify-between">
       <div>
@@ -21,18 +23,16 @@ import { Skeleton } from '../../shared/skeleton';
         <h1 class="text-gradient text-3xl font-extrabold tracking-tight">Broke Book</h1>
       </div>
       <div class="flex gap-2">
+        <app-theme-toggle />
         <a routerLink="/calendar" aria-label="Calendar" class="glass grid h-11 w-11 place-items-center rounded-2xl transition active:scale-90">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" />
           </svg>
         </a>
-        @if (auth.requiresLogin) {
-          <button type="button" aria-label="Sign out" class="glass grid h-11 w-11 place-items-center rounded-2xl transition active:scale-90" (click)="signOut()">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-            </svg>
-          </button>
-        }
+        <button type="button" aria-label="More" class="glass relative grid h-11 w-11 place-items-center rounded-2xl transition active:scale-90" (click)="composer.open('more')">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
+          @if (lock.enabled()) { <span class="absolute top-2 right-2 h-2 w-2 rounded-full bg-mint ring-2 ring-[var(--page)]"></span> }
+        </button>
       </div>
     </header>
 
@@ -44,7 +44,7 @@ import { Skeleton } from '../../shared/skeleton';
       <app-skeleton [count]="1" [height]="190" />
       <app-skeleton [count]="2" [height]="84" />
     } @else {
-      <section class="rise glass relative overflow-hidden rounded-[2rem] p-6" style="--i:2">
+      <section class="rise glow-ring glass relative overflow-hidden rounded-[2rem] p-6" style="--i:2">
         <div class="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-violet/40 blur-3xl"></div>
         <p class="relative text-sm text-white/60">Going out this month</p>
         <p class="relative mt-1 text-5xl font-extrabold tracking-tight"><app-count-up [value]="s.monthOutflow()" /></p>
@@ -89,16 +89,20 @@ import { Skeleton } from '../../shared/skeleton';
           </li>
         }
       </ul>
-    }
 
-    @if (auth.email(); as email) {
-      <p class="mt-8 text-center text-[11px] break-all text-white/30">Signed in as {{ email }}</p>
+      @if (store.emis().length || store.subscriptions().length) {
+        @defer (on viewport) {
+          <app-analytics />
+        } @placeholder {
+          <div class="shimmer mt-8 h-56 rounded-3xl"></div>
+        }
+      }
     }
   `,
 })
 export class Dashboard {
   protected readonly store = inject(DataStore);
-  protected readonly auth = inject(Auth);
+  protected readonly lock = inject(AppLock);
   protected readonly composer = inject(Composer);
   protected readonly s = inject(Summary);
   protected readonly today = new Date();
@@ -111,7 +115,7 @@ export class Dashboard {
   protected readonly tiles = computed(() => {
     const pi = new InrPipe();
     return [
-      { label: 'Active EMIs', value: String(this.s.activeEmiCount()) },
+      { label: 'EMIs & loans', value: String(this.s.activeEmiCount()) },
       { label: 'Debt remaining', value: pi.transform(this.s.outstandingPrincipal()) },
       { label: 'Subscriptions / mo', value: pi.transform(this.s.monthlySubscriptionCost()) },
       { label: 'Subscriptions / yr', value: pi.transform(this.s.yearlySubscriptionCost()) },
@@ -121,9 +125,5 @@ export class Dashboard {
   protected when(date: Date): string {
     const n = differenceInCalendarDays(date, new Date());
     return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
-  }
-
-  protected signOut(): Promise<void> {
-    return this.auth.signOut();
   }
 }

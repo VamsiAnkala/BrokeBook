@@ -12,14 +12,14 @@ import { Component, output, signal } from '@angular/core';
         (click)="close()"
       ></div>
       <div
-        class="absolute inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-md overflow-y-auto rounded-t-[2rem] border border-white/10 bg-[#12121f] shadow-2xl"
+        class="absolute inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-md overflow-y-auto rounded-t-[2rem] border border-white/10 bg-sheet shadow-2xl"
         [class.sheet-in]="!closing()"
         [class.sheet-out]="closing()"
         [style.transform]="offset() ? 'translateY(' + offset() + 'px)' : null"
         [style.transition]="dragging() ? 'none' : 'transform 250ms cubic-bezier(0.16,1,0.3,1)'"
       >
         <div
-          class="sticky top-0 z-10 flex touch-none justify-center bg-[#12121f] pt-3 pb-2"
+          class="sticky top-0 z-10 flex touch-none justify-center bg-sheet pt-3 pb-2"
           (pointerdown)="dragStart($event)"
           (pointermove)="dragMove($event)"
           (pointerup)="dragEnd()"

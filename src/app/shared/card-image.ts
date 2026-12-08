@@ -19,7 +19,7 @@ const W = 1600;
 const H = Math.round(W / 1.586);
 const PAD = Math.round(W * 0.06);
 const MONO = '"SF Mono", ui-monospace, Menlo, Consolas, "Courier New", monospace';
-const SANS = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+const SANS = '"Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 const NETWORK_PATHS: Record<string, string> = {
   visa: siVisa.path,

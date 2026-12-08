@@ -4,8 +4,8 @@
   "description": "Track EMIs and subscriptions",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07070d",
-  "theme_color": "#07070d",
+  "background_color": "#eefaf7",
+  "theme_color": "#eefaf7",
   "start_url": "/",
   "scope": "/",
   "icons": [

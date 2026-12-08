@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type ComposerKind = 'picker' | 'card' | 'emi' | 'subscription' | 'share';
+export type ComposerKind = 'picker' | 'card' | 'emi' | 'loan' | 'subscription' | 'share' | 'lock' | 'more';
 
 export interface ComposerTarget {
   kind: ComposerKind;

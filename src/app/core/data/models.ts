@@ -8,7 +8,6 @@ export interface Card {
   network: string;
   billing_day: number | null;
   due_day: number | null;
-  credit_limit: Paise | null;
   color: string;
   /** Digits only. Never the CVV. */
   card_number: string | null;
@@ -28,6 +27,12 @@ export interface Emi {
   start_date: string;
   status: 'active' | 'closed' | 'foreclosed';
   notes: string | null;
+  /** Absent on databases created before loans existed; treat missing as a card EMI. */
+  kind?: 'card' | 'loan';
+  /** Lender name, for loans. */
+  bank?: string | null;
+  /** Day of the month the EMI is due, for loans. */
+  due_day?: number | null;
 }
 
 export interface Installment {

@@ -6,10 +6,11 @@ import { DataStore } from '../../core/data/data-store';
 import { buildSchedule, emiAmount, totalInterest } from '../../core/finance/finance';
 import { InrPipe, paiseToInput, toPaise } from '../../shared/inr';
 import { Sheet } from '../../shared/sheet';
+import { PaymentsPanel } from './payments-panel';
 
 @Component({
   selector: 'app-emi-form',
-  imports: [FormsModule, Sheet, InrPipe],
+  imports: [FormsModule, Sheet, InrPipe, PaymentsPanel],
   template: `
     <app-sheet (closed)="composer.close()">
       <h2 class="mb-4 text-xl font-bold">{{ editing() ? 'Edit EMI' : 'Add EMI' }}</h2>
@@ -59,6 +60,10 @@ import { Sheet } from '../../shared/sheet';
         }
 
         <div><label class="label">Notes (optional)</label><input class="field" placeholder="Order #, offer details…" [(ngModel)]="notes" /></div>
+
+        @if (id) {
+          <app-payments-panel [emiId]="id" (completed)="closeSheet()" />
+        }
       </div>
 
       <div class="mt-6">
@@ -74,7 +79,7 @@ export class EmiForm {
   protected readonly store = inject(DataStore);
   private readonly sheet = viewChild.required(Sheet);
 
-  private readonly id = this.composer.target()?.id;
+  protected readonly id = this.composer.target()?.id;
   private readonly existing = this.id ? this.store.emis().find((e) => e.id === this.id) : undefined;
 
   protected readonly editing = signal(!!this.existing);
@@ -108,6 +113,10 @@ export class EmiForm {
     const paid = parseInt(this.paid(), 10) || 0;
     return this.preview() !== null && this.startDate() !== '' && paid >= 0 && paid <= this.months();
   });
+
+  protected closeSheet(): void {
+    this.sheet().close();
+  }
 
   protected async save(): Promise<void> {
     this.busy.set(true);

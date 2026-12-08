@@ -2,7 +2,10 @@ import { Injectable, computed, inject } from '@angular/core';
 import { addDays, addMonths, endOfMonth, format, isWithinInterval, parseISO, startOfDay, startOfMonth } from 'date-fns';
 import { monthlyEquivalent, nextOccurrence, yearlyEquivalent } from '../finance/finance';
 import { DataStore } from './data-store';
-import { Subscription } from './models';
+import { Emi, Subscription } from './models';
+
+/** Colour used for bank loans wherever they appear next to cards. */
+export const LOAN_COLOR = '#fbbf24';
 
 export interface CalendarEvent extends UpcomingItem {
   paid: boolean;
@@ -28,6 +31,10 @@ export class Summary {
 
   private readonly cardColor = computed(() => new Map(this.store.cards().map((c) => [c.id, c.color])));
   private readonly cardName = computed(() => new Map(this.store.cards().map((c) => [c.id, c.name])));
+
+  private emiColor(emi: Emi): string {
+    return emi.kind === 'loan' ? LOAN_COLOR : (this.cardColor().get(emi.card_id ?? '') ?? '#2dd4bf');
+  }
 
   readonly activeSubscriptions = computed(() => this.store.subscriptions().filter((s) => s.status === 'active'));
 
@@ -81,10 +88,12 @@ export class Summary {
       items.push({
         kind: 'emi',
         title: emi.title,
-        subtitle: `EMI ${i.no}/${emi.tenure_months} · ${this.cardName().get(emi.card_id ?? '') ?? 'Card'}`,
+        subtitle: emi.kind === 'loan'
+          ? `Loan EMI ${i.no}/${emi.tenure_months} · ${emi.bank ?? 'Bank'}`
+          : `EMI ${i.no}/${emi.tenure_months} · ${this.cardName().get(emi.card_id ?? '') ?? 'Card'}`,
         date,
         amount: i.total,
-        color: this.cardColor().get(emi.card_id ?? '') ?? '#7c5cff',
+        color: this.emiColor(emi),
       });
     }
 
@@ -97,7 +106,7 @@ export class Summary {
         subtitle: `${s.cycle} · ${s.category}`,
         date,
         amount: s.amount,
-        color: this.cardColor().get(s.card_id ?? '') ?? '#22d3ee',
+        color: this.cardColor().get(s.card_id ?? '') ?? '#38bdf8',
       });
     }
     return items.sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -136,14 +145,14 @@ export class Summary {
       const date = parseISO(i.due_date);
       if (!emi || !isWithinInterval(date, range)) continue;
       events.push({
-        kind: 'emi', title: emi.title, subtitle: `EMI ${i.no}/${emi.tenure_months}`, date, amount: i.total,
-        color: this.cardColor().get(emi.card_id ?? '') ?? '#7c5cff', paid: !!i.paid_at,
+        kind: 'emi', title: emi.title, subtitle: emi.kind === 'loan' ? `Loan EMI ${i.no}/${emi.tenure_months}` : `EMI ${i.no}/${emi.tenure_months}`, date, amount: i.total,
+        color: this.emiColor(emi), paid: !!i.paid_at,
       });
     }
     for (const { sub, date } of this.subscriptionChargesIn(month)) {
       events.push({
         kind: 'subscription', title: sub.name, subtitle: `${sub.cycle} · ${sub.category}`, date, amount: sub.amount,
-        color: this.cardColor().get(sub.card_id ?? '') ?? '#22d3ee', paid: false,
+        color: this.cardColor().get(sub.card_id ?? '') ?? '#38bdf8', paid: false,
       });
     }
     return events.sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -181,22 +190,22 @@ export class Summary {
       .reduce((sum, i) => sum + i.interest, 0),
   );
 
-  /** Monthly EMI plus monthly-equivalent subscriptions for each card. */
+  /** Monthly EMI plus monthly-equivalent subscriptions for each card. Bank loans are grouped together. */
   readonly spendByCard = computed(() => {
     const rows = new Map<string, { name: string; color: string; emi: number; subs: number }>();
-    const row = (id: string | null) => {
-      const key = id ?? 'none';
+    const row = (id: string | null, loan = false) => {
+      const key = loan ? 'loans' : (id ?? 'none');
       if (!rows.has(key)) {
         rows.set(key, {
-          name: id ? (this.cardName().get(id) ?? 'Card') : 'UPI / other',
-          color: id ? (this.cardColor().get(id) ?? '#7c5cff') : '#94a3b8',
+          name: loan ? 'Bank loans' : id ? (this.cardName().get(id) ?? 'Card') : 'UPI / other',
+          color: loan ? LOAN_COLOR : id ? (this.cardColor().get(id) ?? '#2dd4bf') : '#94a3b8',
           emi: 0,
           subs: 0,
         });
       }
       return rows.get(key)!;
     };
-    for (const e of this.store.emis().filter((x) => x.status === 'active')) row(e.card_id).emi += e.emi_amount;
+    for (const e of this.store.emis().filter((x) => x.status === 'active')) row(e.card_id, e.kind === 'loan').emi += e.emi_amount;
     for (const s of this.activeSubscriptions()) row(s.card_id).subs += monthlyEquivalent(s.amount, s.cycle);
     return [...rows.values()].sort((a, b) => b.emi + b.subs - (a.emi + a.subs));
   });
@@ -209,24 +218,15 @@ export class Summary {
     return [...totals].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
   });
 
-  /** Monthly commitment and limit blocked per card. */
+  /** Each card with the active EMIs charged to it and what they add up to per month. */
   readonly perCard = computed(() => {
-    const emisByCard = new Map<string, number>();
-    for (const e of this.store.emis().filter((x) => x.status === 'active')) {
-      if (e.card_id) emisByCard.set(e.card_id, (emisByCard.get(e.card_id) ?? 0) + e.emi_amount);
-    }
-    const blocked = new Map<string, number>();
-    const byEmi = new Map(this.store.emis().map((e) => [e.id, e]));
-    for (const i of this.store.installments()) {
-      const emi = byEmi.get(i.emi_id);
-      if (!emi?.card_id || emi.status !== 'active' || i.paid_at) continue;
-      blocked.set(emi.card_id, (blocked.get(emi.card_id) ?? 0) + i.principal);
-    }
-    return this.store.cards().map((c) => ({
-      card: c,
-      monthlyEmi: emisByCard.get(c.id) ?? 0,
-      blocked: blocked.get(c.id) ?? 0,
-      usedPct: c.credit_limit ? Math.min(100, Math.round(((blocked.get(c.id) ?? 0) / c.credit_limit) * 100)) : 0,
-    }));
+    const active = this.store.emis().filter((e) => e.status === 'active');
+    const installments = this.store.installments();
+    return this.store.cards().map((card) => {
+      const emis = active
+        .filter((e) => e.card_id === card.id)
+        .map((emi) => ({ emi, paid: installments.filter((i) => i.emi_id === emi.id && i.paid_at).length }));
+      return { card, emis, monthlyEmi: emis.reduce((sum, x) => sum + x.emi.emi_amount, 0) };
+    });
   });
 }

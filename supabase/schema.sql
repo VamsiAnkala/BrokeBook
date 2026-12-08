@@ -11,7 +11,6 @@ create table if not exists cards (
   network text check (network in ('visa','mastercard','rupay','amex','diners','other')) default 'other',
   billing_day smallint check (billing_day between 1 and 31),
   due_day smallint check (due_day between 1 and 31),
-  credit_limit bigint check (credit_limit >= 0),
   color text default '#7c5cff',
   -- Full number and expiry power the "Share card" feature. The CVV is never stored.
   card_number text check (card_number is null or card_number ~ '^[0-9]{13,19}$'),
@@ -31,6 +30,10 @@ create table if not exists emis (
   start_date date not null,
   status text not null default 'active' check (status in ('active','closed','foreclosed')),
   notes text,
+  -- 'card' = purchase split into EMIs on a card; 'loan' = bank loan with a due day each month.
+  kind text not null default 'card' check (kind in ('card','loan')),
+  bank text,
+  due_day smallint check (due_day is null or due_day between 1 and 31),
   created_at timestamptz not null default now()
 );
 

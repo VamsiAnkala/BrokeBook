@@ -35,12 +35,12 @@ export class Logo {
 
   protected readonly bg = computed(() => {
     const s = this.svc();
-    return s ? s.color : 'linear-gradient(135deg, rgb(124 92 255 / 0.55), rgb(34 211 238 / 0.4))';
+    return s ? s.color : 'linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 60%, transparent), color-mix(in srgb, var(--c-sky) 45%, transparent))';
   });
 
   protected readonly ink = computed(() => {
     const s = this.svc();
-    return s ? inkOn(s.color) : '#ffffff';
+    return s ? inkOn(s.color) : 'var(--fg)';
   });
 
   protected readonly mono = computed(() => this.svc()?.mono ?? (this.name().trim().charAt(0).toUpperCase() || '?'));

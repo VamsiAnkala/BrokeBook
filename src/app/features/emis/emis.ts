@@ -70,7 +70,7 @@ export class Emis {
 
   private readonly rows = computed(() => {
     const names = new Map(this.store.cards().map((c) => [c.id, `${c.bank} ${c.name}`]));
-    return this.store.emis().map((emi) => {
+    return this.store.emis().filter((e) => e.kind !== 'loan').map((emi) => {
       const inst = this.store.installments().filter((i) => i.emi_id === emi.id);
       const paid = inst.filter((i) => i.paid_at).length;
       const last = inst.at(-1);

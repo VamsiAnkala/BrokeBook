@@ -33,7 +33,7 @@ const svc = (key: string, name: string, category: string, o: Partial<Service> = 
   name,
   category,
   aliases: [],
-  color: o.icon ? `#${o.icon.hex}` : '#7c5cff',
+  color: o.icon ? `#${o.icon.hex}` : '#14b8a6',
   mono: name.charAt(0).toUpperCase(),
   ...o,
 });

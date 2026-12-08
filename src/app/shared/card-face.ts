@@ -21,11 +21,11 @@ const NETWORK_ICONS: Record<string, string> = {
       @if (imageUrl(); as url) {
         <img [src]="url" [alt]="name()" class="absolute inset-0 h-full w-full object-cover" (error)="imageFailed.set(design()?.id ?? null)" />
         @if (last4()) {
-          <span class="absolute bottom-[5%] left-[5%] rounded-full bg-black/55 px-[3cqw] py-[1cqw] font-mono text-[3.6cqw] tracking-[0.15em] text-white backdrop-blur-sm">•••• {{ last4() }}</span>
+          <span class="absolute bottom-[5%] left-[5%] rounded-full bg-black/55 px-[3cqw] py-[1cqw] font-mono text-[3.6cqw] tracking-[0.15em] text-[#fff] backdrop-blur-sm">•••• {{ last4() }}</span>
         }
       } @else {
         <div class="absolute inset-0" [style.background]="overlay()"></div>
-        <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/12 to-transparent"></div>
+        <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[rgb(255_255_255/0.12)] to-transparent"></div>
 
         <div class="relative flex h-full flex-col justify-between p-[6%]">
           <div class="flex items-start justify-between">
@@ -57,7 +57,7 @@ export class CardFace {
   readonly last4 = input<string | null>('');
   readonly network = input('visa');
   /** Used only when the card is not in the catalog. */
-  readonly color = input('#7c5cff');
+  readonly color = input('#14b8a6');
 
   protected readonly design = computed(() => findDesign(this.bank(), this.name()));
   private readonly bankInfo = computed(() => findBank(this.bank()));

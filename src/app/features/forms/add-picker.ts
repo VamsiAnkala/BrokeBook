@@ -26,9 +26,10 @@ export class AddPicker {
   protected readonly composer = inject(Composer);
 
   protected readonly options: { kind: ComposerKind; title: string; hint: string; icon: string; color: string }[] = [
-    { kind: 'emi', title: 'EMI', hint: 'A purchase split into monthly payments', icon: '🧾', color: '#7c5cff' },
-    { kind: 'subscription', title: 'Subscription', hint: 'Netflix, iCloud, anything recurring', icon: '🔁', color: '#22d3ee' },
-    { kind: 'card', title: 'Credit card', hint: 'Add the card first to link EMIs to it', icon: '💳', color: '#f472b6' },
+    { kind: 'emi', title: 'EMI', hint: 'A purchase split into monthly payments', icon: '🧾', color: '#2dd4bf' },
+    { kind: 'loan', title: 'Loan', hint: 'A bank loan with a fixed monthly EMI', icon: '🏦', color: '#fbbf24' },
+    { kind: 'subscription', title: 'Subscription', hint: 'Netflix, iCloud, anything recurring', icon: '🔁', color: '#38bdf8' },
+    { kind: 'card', title: 'Credit card', hint: 'Add the card first to link EMIs to it', icon: '💳', color: '#a3e635' },
   ];
 
   protected pick(kind: ComposerKind): void {

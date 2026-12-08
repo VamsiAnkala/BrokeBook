@@ -7,24 +7,34 @@ import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import type { EChartsCoreOption } from 'echarts/core';
 import { Summary } from '../../core/data/summary';
+import { ThemeService } from '../../core/theme/theme';
 import { InrPipe, inrCompact } from '../../shared/inr';
 
 echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
-const PALETTE = ['#7c5cff', '#22d3ee', '#f472b6', '#fbbf24', '#34d399', '#fb923c'];
-const TEXT = 'rgba(255,255,255,0.55)';
-const TOOLTIP = { backgroundColor: '#14142a', borderWidth: 0, textStyle: { color: '#fff' } };
-const GRID_LINE = { lineStyle: { color: 'rgba(255,255,255,0.06)' } };
+const PALETTE_DARK = ['#2dd4bf', '#bef264', '#38bdf8', '#fbbf24', '#fb7185', '#a78bfa'];
+const PALETTE_LIGHT = ['#0d9488', '#65a30d', '#0284c7', '#d97706', '#e11d48', '#7c3aed'];
 
+/** Chart colours for the current theme. The charts draw on a canvas, so they cannot read CSS variables. */
+function look(dark: boolean) {
+  const fg = dark ? '232,252,248' : '6,40,44';
+  return {
+    palette: dark ? PALETTE_DARK : PALETTE_LIGHT,
+    text: `rgba(${fg},0.6)`,
+    gridLine: { lineStyle: { color: `rgba(${fg},0.08)` } },
+    tooltip: { backgroundColor: dark ? '#0b2123' : '#ffffff', borderWidth: 0, textStyle: { color: dark ? '#e8fcf8' : '#06282c' } },
+    gap: dark ? '#08191a' : '#fbfffe',
+  };
+}
+
+/** The Insights block shown at the bottom of Home. Loaded on demand because the charts are large. */
 @Component({
   selector: 'app-analytics',
   imports: [NgxEchartsDirective, DatePipe, InrPipe],
   providers: [provideEchartsCore({ echarts })],
   template: `
-    <header class="rise mb-6">
-      <h1 class="text-gradient text-3xl font-extrabold tracking-tight">Insights</h1>
-      <p class="text-sm text-white/50">Where your money is committed</p>
-    </header>
+    <h2 class="mt-8 mb-1 text-lg font-bold">Insights</h2>
+    <p class="mb-3 text-xs text-white/50">Where your money is committed</p>
 
     <section class="mb-4 grid grid-cols-2 gap-3">
       <div class="rise glass rounded-3xl p-4" style="--i:1">
@@ -52,7 +62,7 @@ const GRID_LINE = { lineStyle: { color: 'rgba(255,255,255,0.06)' } };
     </section>
 
     <section class="rise glass mt-4 rounded-3xl p-4" style="--i:6">
-      <h2 class="font-bold">Monthly spend by card</h2>
+      <h2 class="font-bold">Monthly spend by card & loans</h2>
       <p class="mb-2 text-xs text-white/50">EMIs plus subscriptions (monthly equivalent)</p>
       <div echarts [options]="byCard()" class="w-full" [style.height.px]="Math.max(150, s.spendByCard().length * 52 + 30)"></div>
     </section>
@@ -64,7 +74,7 @@ const GRID_LINE = { lineStyle: { color: 'rgba(255,255,255,0.06)' } };
       <ul class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
         @for (c of s.subscriptionsByCategory(); track c.name; let i = $index) {
           <li class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-2 text-white/70"><i class="h-2 w-2 rounded-full" [style.background]="palette[i % palette.length]"></i>{{ c.name }}</span>
+            <span class="flex items-center gap-2 text-white/70"><i class="h-2 w-2 rounded-full" [style.background]="palette()[i % palette().length]"></i>{{ c.name }}</span>
             <span class="font-semibold">{{ fmt(c.value) }}</span>
           </li>
         }
@@ -74,7 +84,9 @@ const GRID_LINE = { lineStyle: { color: 'rgba(255,255,255,0.06)' } };
 })
 export class Analytics {
   protected readonly s = inject(Summary);
-  protected readonly palette = PALETTE;
+  private readonly themeService = inject(ThemeService);
+  private readonly colors = computed(() => look(this.themeService.theme() === 'dark'));
+  protected readonly palette = computed(() => this.colors().palette);
   protected readonly fmt = inrCompact;
   protected readonly Math = Math;
 
@@ -85,28 +97,30 @@ export class Analytics {
 
   protected readonly outflow = computed<EChartsCoreOption>(() => {
     const data = this.s.outflowProjection();
+    const c = this.colors();
     return {
-      animationDuration: 1200,
+      animationDuration: 1600,
       animationEasing: 'cubicOut',
       grid: { left: 8, right: 8, top: 16, bottom: 4, containLabel: true },
-      tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrCompact(v), ...TOOLTIP },
-      xAxis: { type: 'category', data: data.map((d) => d.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT } },
-      yAxis: { type: 'value', axisLabel: { color: TEXT, formatter: (v: number) => inrCompact(v) }, splitLine: GRID_LINE },
+      tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrCompact(v), ...c.tooltip },
+      xAxis: { type: 'category', data: data.map((d) => d.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: c.text } },
+      yAxis: { type: 'value', axisLabel: { color: c.text, formatter: (v: number) => inrCompact(v) }, splitLine: c.gridLine },
       series: [
-        { name: 'EMIs', type: 'bar', stack: 'a', barWidth: '55%', data: data.map((d) => d.emi), itemStyle: { color: '#7c5cff' } },
-        { name: 'Subscriptions', type: 'bar', stack: 'a', data: data.map((d) => d.subs), itemStyle: { color: '#22d3ee', borderRadius: [8, 8, 0, 0] } },
+        { name: 'EMIs', type: 'bar', stack: 'a', barWidth: '55%', data: data.map((d) => d.emi), itemStyle: { color: c.palette[0] } },
+        { name: 'Subscriptions', type: 'bar', stack: 'a', data: data.map((d) => d.subs), itemStyle: { color: c.palette[2], borderRadius: [8, 8, 0, 0] } },
       ],
     };
   });
 
   protected readonly byCard = computed<EChartsCoreOption>(() => {
     const rows = [...this.s.spendByCard()].reverse();
+    const c = this.colors();
     return {
-      animationDuration: 1200,
+      animationDuration: 1600,
       grid: { left: 8, right: 16, top: 8, bottom: 8, containLabel: true },
-      tooltip: { trigger: 'axis', axisPointer: { type: 'none' }, valueFormatter: (v: number) => inrCompact(v), ...TOOLTIP },
-      xAxis: { type: 'value', axisLabel: { color: TEXT, formatter: (v: number) => inrCompact(v) }, splitLine: GRID_LINE },
-      yAxis: { type: 'category', data: rows.map((r) => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT, width: 90, overflow: 'truncate' } },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'none' }, valueFormatter: (v: number) => inrCompact(v), ...c.tooltip },
+      xAxis: { type: 'value', axisLabel: { color: c.text, formatter: (v: number) => inrCompact(v) }, splitLine: c.gridLine },
+      yAxis: { type: 'category', data: rows.map((r) => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: c.text, width: 90, overflow: 'truncate' } },
       series: [
         { name: 'EMIs', type: 'bar', stack: 'a', barWidth: 18, data: rows.map((r) => ({ value: r.emi, itemStyle: { color: r.color } })) },
         { name: 'Subscriptions', type: 'bar', stack: 'a', data: rows.map((r) => ({ value: r.subs, itemStyle: { color: r.color, opacity: 0.45, borderRadius: [0, 8, 8, 0] } })) },
@@ -114,17 +128,20 @@ export class Analytics {
     };
   });
 
-  protected readonly categories = computed<EChartsCoreOption>(() => ({
-    animationDuration: 1200,
-    tooltip: { trigger: 'item', valueFormatter: (v: number) => inrCompact(v), ...TOOLTIP },
-    series: [
-      {
-        type: 'pie',
-        radius: ['52%', '78%'],
-        itemStyle: { borderRadius: 10, borderColor: '#10101c', borderWidth: 3 },
-        label: { show: false },
-        data: this.s.subscriptionsByCategory().map((c, i) => ({ ...c, itemStyle: { color: PALETTE[i % PALETTE.length] } })),
-      },
-    ],
-  }));
+  protected readonly categories = computed<EChartsCoreOption>(() => {
+    const c = this.colors();
+    return {
+      animationDuration: 1600,
+      tooltip: { trigger: 'item', valueFormatter: (v: number) => inrCompact(v), ...c.tooltip },
+      series: [
+        {
+          type: 'pie',
+          radius: ['52%', '78%'],
+          itemStyle: { borderRadius: 10, borderColor: c.gap, borderWidth: 3 },
+          label: { show: false },
+          data: this.s.subscriptionsByCategory().map((x, i) => ({ ...x, itemStyle: { color: c.palette[i % c.palette.length] } })),
+        },
+      ],
+    };
+  });
 }

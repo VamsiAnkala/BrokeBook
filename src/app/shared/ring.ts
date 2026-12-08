@@ -8,11 +8,12 @@ import { Component, afterNextRender, computed, input, signal } from '@angular/co
       <svg [attr.width]="size()" [attr.height]="size()" class="-rotate-90" [attr.viewBox]="'0 0 ' + size() + ' ' + size()">
         <defs>
           <linearGradient [attr.id]="gid" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#7c5cff" />
-            <stop offset="1" stop-color="#22d3ee" />
+            <stop offset="0" style="stop-color: var(--c-primary)" />
+            <stop offset="0.55" style="stop-color: var(--c-sky)" />
+            <stop offset="1" style="stop-color: var(--c-lime)" />
           </linearGradient>
         </defs>
-        <circle [attr.cx]="size() / 2" [attr.cy]="size() / 2" [attr.r]="radius()" fill="none" stroke="rgb(255 255 255 / 0.1)" [attr.stroke-width]="stroke()" />
+        <circle [attr.cx]="size() / 2" [attr.cy]="size() / 2" [attr.r]="radius()" fill="none" style="stroke: rgb(var(--fg-rgb) / 0.12)" [attr.stroke-width]="stroke()" />
         <circle
           [attr.cx]="size() / 2" [attr.cy]="size() / 2" [attr.r]="radius()" fill="none"
           [attr.stroke]="'url(#' + gid + ')'" [attr.stroke-width]="stroke()" stroke-linecap="round"
