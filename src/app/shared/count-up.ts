@@ -8,7 +8,7 @@ import { inr } from './inr';
 })
 export class CountUp {
   readonly value = input.required<number>();
-  readonly duration = input(900);
+  readonly duration = input(650);
   protected readonly text = signal(inr(0));
   private from = 0;
   private raf = 0;

@@ -49,8 +49,8 @@ import { Analytics } from '../analytics/analytics';
         <p class="relative text-sm text-white/60">Going out this month</p>
         <p class="relative mt-1 text-5xl font-extrabold tracking-tight"><app-count-up [value]="s.monthOutflow()" /></p>
         <div class="relative mt-5 flex h-2 overflow-hidden rounded-full bg-white/10">
-          <div class="bg-violet transition-all duration-1000" [style.width.%]="emiShare()"></div>
-          <div class="bg-cyan transition-all duration-1000" [style.width.%]="100 - emiShare()"></div>
+          <div class="bg-violet transition-[width] duration-500" [style.width.%]="emiShare()"></div>
+          <div class="bg-cyan transition-[width] duration-500" [style.width.%]="100 - emiShare()"></div>
         </div>
         <div class="relative mt-3 flex justify-between text-xs text-white/60">
           <span><i class="mr-1.5 inline-block h-2 w-2 rounded-full bg-violet"></i>EMIs {{ s.emiThisMonth() | inr }}</span>

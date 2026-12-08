@@ -21,7 +21,7 @@ const NETWORK_ICONS: Record<string, string> = {
       @if (imageUrl(); as url) {
         <img [src]="url" [alt]="name()" class="absolute inset-0 h-full w-full object-cover" (error)="imageFailed.set(design()?.id ?? null)" />
         @if (last4()) {
-          <span class="absolute bottom-[5%] left-[5%] rounded-full bg-black/55 px-[3cqw] py-[1cqw] font-mono text-[3.6cqw] tracking-[0.15em] text-[#fff] backdrop-blur-sm">•••• {{ last4() }}</span>
+          <span class="absolute bottom-[5%] left-[5%] rounded-full bg-black/55 px-[3cqw] py-[1cqw] font-mono text-[3.6cqw] tracking-[0.15em] text-[#fff]">•••• {{ last4() }}</span>
         }
       } @else {
         <div class="absolute inset-0" [style.background]="overlay()"></div>

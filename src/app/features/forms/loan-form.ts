@@ -64,7 +64,7 @@ import { PaymentsPanel } from './payments-panel';
                 <span class="text-2xl font-extrabold">{{ p.paid }} <span class="text-sm font-medium text-white/50">of {{ p.tenure }} EMIs</span></span>
               </div>
               <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-                <div class="h-full rounded-full bg-gradient-to-r from-violet to-cyan transition-all duration-700" [style.width.%]="p.pct"></div>
+                <div class="h-full rounded-full bg-gradient-to-r from-violet to-cyan transition-[width] duration-500" [style.width.%]="p.pct"></div>
               </div>
               <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 <dt class="text-white/50">First EMI</dt><dd class="text-right font-semibold">{{ p.first | date: 'd MMM y' }}</dd>

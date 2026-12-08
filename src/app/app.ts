@@ -1,6 +1,6 @@
-import { Component, computed, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Auth } from './core/auth/auth';
 import { Composer } from './core/data/composer';
@@ -16,6 +16,7 @@ import { LockSettings } from './features/lock/lock-settings';
 import { MoreMenu } from './features/more/more-menu';
 import { AppLock } from './core/security/app-lock';
 import { ThemeService } from './core/theme/theme';
+import { motion, navDirection } from './core/theme/nav-direction';
 
 const TABS = [
   { path: '/home', label: 'Home', icon: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
@@ -31,8 +32,8 @@ const TABS = [
   template: `
     <div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
-    <main class="relative mx-auto min-h-dvh max-w-md px-4 pt-[max(1.25rem,env(safe-area-inset-top))]" [class.pb-36]="showChrome()" [class.pb-8]="!showChrome()" [attr.inert]="lock.showOverlay() ? '' : null">
-      <router-outlet />
+    <main #page class="relative mx-auto min-h-dvh max-w-md px-4 pt-[max(1.25rem,env(safe-area-inset-top))]" [class.pb-36]="showChrome()" [class.pb-8]="!showChrome()" [attr.inert]="lock.showOverlay() ? '' : null">
+      <router-outlet (activate)="onActivate()" />
     </main>
 
     @if (showChrome()) {
@@ -44,9 +45,9 @@ const TABS = [
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </button>
 
-      <nav class="app-nav glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-[1.75rem] p-1.5">
+      <nav class="app-nav glass glass-blur fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-[1.75rem] p-1.5">
         <div
-          class="absolute inset-y-1.5 left-1.5 rounded-[1.25rem] bg-gradient-to-br from-violet/30 to-cyan/20 ring-1 ring-white/10 transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+          class="absolute inset-y-1.5 left-1.5 rounded-[1.25rem] bg-gradient-to-br from-violet/30 to-cyan/20 ring-1 ring-white/10 transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
           [style.width]="'calc((100% - 0.75rem) / ' + tabs.length + ')'"
           [style.transform]="'translateX(' + activeIndex() * 100 + '%)'"
           [style.opacity]="activeIndex() < 0 ? 0 : 1"
@@ -54,10 +55,10 @@ const TABS = [
         @for (tab of tabs; track tab.path; let i = $index) {
           <a
             [routerLink]="tab.path"
-            class="relative flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition duration-500 active:scale-90"
+            class="relative flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition duration-300 active:scale-90"
             [class]="activeIndex() === i ? 'text-white' : 'text-white/50'"
           >
-            <svg class="h-5 w-5 transition-all duration-500" [class]="activeIndex() === i ? 'scale-110 text-violet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="tab.icon" /></svg>
+            <svg class="h-5 w-5 transition-all duration-300" [class]="activeIndex() === i ? 'scale-110 text-violet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="tab.icon" /></svg>
             {{ tab.label }}
           </a>
         }
@@ -82,7 +83,7 @@ const TABS = [
     @if (store.toast(); as t) {
       <div class="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 flex justify-center px-4">
         <div
-          class="pop glass rounded-full px-5 py-2.5 text-sm font-semibold shadow-xl"
+          class="pop glass glass-blur rounded-full px-5 py-2.5 text-sm font-semibold shadow-xl"
           [class]="t.kind === 'error' ? 'text-pink' : 'text-white'"
           role="status"
         >{{ t.text }}</div>
@@ -99,6 +100,7 @@ export class App {
   protected readonly theme = inject(ThemeService);
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -111,7 +113,30 @@ export class App {
   protected readonly showChrome = computed(() => !this.url().startsWith('/login'));
   protected readonly activeIndex = computed(() => this.tabs.findIndex((t) => this.url().startsWith(t.path)));
 
+  /**
+   * Quick slide-and-fade on the new page when switching tabs. Plain opacity/transform on the live page, so
+   * text stays sharp and the dock stays tappable the whole time (a browser view transition would not).
+   */
+  protected onActivate(): void {
+    if (motion.viaTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const page = this.page().nativeElement.lastElementChild;
+    if (!(page instanceof HTMLElement) || page.tagName === 'ROUTER-OUTLET') return;
+    const dx = motion.direction === 'back' ? -24 : 24;
+    page.animate(
+      [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'translateX(0)' }],
+      { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+    );
+  }
+
   constructor() {
+    // Remember which way each navigation goes, and that it has not been given a browser view transition yet.
+    this.router.events
+      .pipe(filter((e): e is NavigationStart => e instanceof NavigationStart), takeUntilDestroyed())
+      .subscribe((e) => {
+        motion.viaTransition = false;
+        motion.direction = navDirection(this.router.url, e.url);
+      });
+
     // Close any open sheet when the app locks, so nothing (or a second keypad) stays active behind the lock screen.
     effect(() => {
       if (this.lock.locked()) this.composer.close();

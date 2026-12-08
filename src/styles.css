@@ -84,9 +84,14 @@ html, body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
+  /* Pages slide in sideways; without this the overflow briefly shows a scrollbar, which shrinks the viewport and nudges the fixed dock. */
+  overflow-x: clip;
 }
 
 body { -webkit-tap-highlight-color: transparent; }
+
+/* Routed pages are custom elements (inline by default); make them blocks so they can be animated. */
+main > * { display: block; }
 
 /* ---------- Animated aurora background ---------- */
 .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--aurora-base); }
@@ -105,26 +110,26 @@ body { -webkit-tap-highlight-color: transparent; }
 @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* ---------- Surfaces ---------- */
+/* No backdrop-filter here on purpose: cards sit inside pages that fade/slide in, and Chrome/Safari render a
+ * backdrop blur inside a fading ancestor as smeared bars. Over the soft aurora the blur was barely visible anyway.
+ * Floating surfaces that sit over scrolling content opt in with .glass-blur. */
 .glass {
   background: linear-gradient(145deg, var(--glass-a), var(--glass-b));
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: var(--glass-shadow);
 }
+.glass-blur {
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
 
-/* Animated gradient text for page titles. */
+/* Gradient text for page titles. Static on purpose: animating text fill repaints every frame and causes jank. */
 .text-gradient {
-  background: linear-gradient(100deg, var(--c-sky), var(--c-primary) 35%, var(--c-lime) 65%, var(--c-sky));
-  background-size: 250% 100%;
+  background: linear-gradient(100deg, var(--c-sky), var(--c-primary) 45%, var(--c-lime));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-flow 9s linear infinite;
 }
-@keyframes text-flow { to { background-position: 166.6667% 0; } }
-/* Seamless loop: the end position must equal one full gradient period (size 250% -> 166.67%, size 200% -> 200%). */
-@keyframes btn-flow { to { background-position: 200% 0; } }
 
 /* Rotating light around a card edge. */
 @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -159,16 +164,14 @@ select.field option { background: var(--sheet); color: var(--fg); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   border-radius: 1rem; padding: 0.85rem 1.25rem; font-weight: 700; font-size: 0.95rem;
-  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.2s, box-shadow 0.3s;
+  transition: transform 0.18s ease-out, opacity 0.2s, box-shadow 0.25s;
 }
-.btn:active { transform: scale(0.95); }
+.btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.4; }
 .btn-primary {
-  background: linear-gradient(120deg, var(--c-primary), var(--c-sky) 33%, var(--c-lime) 66%, var(--c-primary));
-  background-size: 200% 100%;
+  background: linear-gradient(120deg, var(--c-primary), var(--c-sky) 55%, var(--c-lime));
   color: var(--on-accent);
   box-shadow: 0 10px 28px -10px var(--glow);
-  animation: btn-flow 9s linear infinite;
 }
 .btn-ghost { background: rgb(var(--fg-rgb) / 0.08); color: var(--fg); }
 .btn-danger { background: color-mix(in srgb, var(--c-err) 15%, transparent); color: var(--c-err); }
@@ -178,10 +181,10 @@ select.field option { background: var(--sheet); color: var(--fg); }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
-.sheet-in { animation: sheet-in 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-.sheet-out { animation: sheet-out 320ms cubic-bezier(0.4, 0, 1, 1) forwards; }
-.fade-in { animation: fade-in 400ms ease backwards; }
-.fade-out { animation: fade-out 320ms ease forwards; }
+.sheet-in { animation: sheet-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sheet-out { animation: sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+.fade-in { animation: fade-in 250ms ease backwards; }
+.fade-out { animation: fade-out 220ms ease forwards; }
 
 /* ---------- Loading, pop, keypad ---------- */
 .shimmer { position: relative; overflow: hidden; background: rgb(var(--fg-rgb) / 0.06); }
@@ -193,7 +196,7 @@ select.field option { background: var(--sheet); color: var(--fg); }
 @keyframes shimmer { to { transform: translateX(100%); } }
 
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
-.pop { animation: pop 450ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pop { animation: pop 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 .pad-key {
   width: 72px; height: 72px; border-radius: 9999px;
@@ -218,20 +221,24 @@ select.field option { background: var(--sheet); color: var(--fg); }
 @keyframes fab-ping { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
 
 /* ---------- Entrance choreography ---------- */
-.rise { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(30px) scale(0.97); filter: blur(8px); } }
+/* Quick and crisp: opacity + a small rise only (no blur or scale, which makes text fuzzy), short stagger. */
+.rise { animation: rise 380ms cubic-bezier(0.32, 0.72, 0, 1) both; animation-delay: calc(min(var(--i, 0), 6) * 25ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 /* ---------- Page transitions (View Transitions API, enabled in the router) ----------
- * Each tab change takes about 1.2s: the old page drifts away and blurs while the new one glides in.
- * Direction follows the tab order (data-nav is set by the router hook). The tab bar and add button
- * have their own transition names so they stay put instead of fading with the page. */
-@keyframes vt-out-fwd { to { opacity: 0; transform: translateX(-11%) scale(0.94); filter: blur(10px); } }
-@keyframes vt-in-fwd { from { opacity: 0; transform: translateX(15%) scale(0.96); filter: blur(14px); } }
-@keyframes vt-out-back { to { opacity: 0; transform: translateX(11%) scale(0.94); filter: blur(10px); } }
-@keyframes vt-in-back { from { opacity: 0; transform: translateX(-15%) scale(0.96); filter: blur(14px); } }
+ * Short and crisp: the old page slides out a little while the new one slides in, about 0.3s in total.
+ * Only opacity and transform animate (no blur or scale), so text stays sharp and it runs on the GPU.
+ * Old and new use the same easing so they cross-fade without a dip. Direction follows the tab order
+ * (data-nav is set by the router hook). The tab bar and add button have their own transition names so
+ * they stay put. pointer-events: none lets taps reach the live page, including the tab bar, mid-transition. */
+::view-transition { pointer-events: none; }
+@keyframes vt-out-fwd { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes vt-in-fwd { from { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-out-back { to { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-in-back { from { opacity: 0; transform: translateX(-24px); } }
 
-::view-transition-old(root) { animation: 650ms cubic-bezier(0.7, 0, 0.84, 0) both vt-out-fwd; }
-::view-transition-new(root) { animation: 1250ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in-fwd; }
+::view-transition-old(root) { animation: 300ms cubic-bezier(0.32, 0.72, 0, 1) both vt-out-fwd; }
+::view-transition-new(root) { animation: 300ms cubic-bezier(0.32, 0.72, 0, 1) both vt-in-fwd; }
 html[data-nav="back"]::view-transition-old(root) { animation-name: vt-out-back; }
 html[data-nav="back"]::view-transition-new(root) { animation-name: vt-in-back; }
 

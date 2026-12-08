@@ -2,7 +2,7 @@ import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from
 import { ActivatedRouteSnapshot, provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
-import { navDirection } from './core/theme/nav-direction';
+import { isTabRoot, motion, navDirection } from './core/theme/nav-direction';
 
 /** The path a router state points at, found by walking down from its root snapshot. */
 function urlOf(root: ActivatedRouteSnapshot): string {
@@ -21,10 +21,23 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withViewTransitions({
-        // Tell the CSS which way to slide, for the length of this transition only.
         onViewTransitionCreated: ({ transition, from, to }) => {
+          const fromUrl = urlOf(from);
+          const toUrl = urlOf(to);
+          motion.direction = navDirection(fromUrl, toUrl);
+
+          // Tab to tab: skip the browser transition. It would freeze the page (and the dock) for its duration;
+          // the app shell plays a quick plain animation on the new page instead.
+          if (isTabRoot(fromUrl) && isTabRoot(toUrl)) {
+            // (In dev mode Angular logs the resulting "Transition was skipped" AbortError; it is expected.)
+            transition.skipTransition();
+            return;
+          }
+
+          // Anything else (e.g. opening an EMI from its card) keeps the shared-element morph.
+          motion.viaTransition = true;
           const root = document.documentElement;
-          root.dataset['nav'] = navDirection(urlOf(from), urlOf(to)) === 'back' ? 'back' : 'forward';
+          root.dataset['nav'] = motion.direction === 'back' ? 'back' : 'forward';
           void transition.finished.finally(() => delete root.dataset['nav']);
         },
       }),

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { navDirection, navRank } from './nav-direction';
+import { isTabRoot, navDirection, navRank } from './nav-direction';
+
+describe('isTabRoot', () => {
+  it('is true only for the five main tab pages, which use the plain (tappable) animation', () => {
+    expect(isTabRoot('/home')).toBe(true);
+    expect(isTabRoot('/cards?x=1')).toBe(true);
+    expect(isTabRoot('/emis/abc')).toBe(false);
+    expect(isTabRoot('/calendar')).toBe(false);
+  });
+});
 
 describe('navDirection', () => {
   it('slides forward when moving right along the tab bar and back when moving left', () => {

@@ -99,7 +99,7 @@ export class Analytics {
     const data = this.s.outflowProjection();
     const c = this.colors();
     return {
-      animationDuration: 1600,
+      animationDuration: 800,
       animationEasing: 'cubicOut',
       grid: { left: 8, right: 8, top: 16, bottom: 4, containLabel: true },
       tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrCompact(v), ...c.tooltip },
@@ -116,7 +116,7 @@ export class Analytics {
     const rows = [...this.s.spendByCard()].reverse();
     const c = this.colors();
     return {
-      animationDuration: 1600,
+      animationDuration: 800,
       grid: { left: 8, right: 16, top: 8, bottom: 8, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'none' }, valueFormatter: (v: number) => inrCompact(v), ...c.tooltip },
       xAxis: { type: 'value', axisLabel: { color: c.text, formatter: (v: number) => inrCompact(v) }, splitLine: c.gridLine },
@@ -131,7 +131,7 @@ export class Analytics {
   protected readonly categories = computed<EChartsCoreOption>(() => {
     const c = this.colors();
     return {
-      animationDuration: 1600,
+      animationDuration: 800,
       tooltip: { trigger: 'item', valueFormatter: (v: number) => inrCompact(v), ...c.tooltip },
       series: [
         {

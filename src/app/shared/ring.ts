@@ -18,7 +18,7 @@ import { Component, afterNextRender, computed, input, signal } from '@angular/co
           [attr.cx]="size() / 2" [attr.cy]="size() / 2" [attr.r]="radius()" fill="none"
           [attr.stroke]="'url(#' + gid + ')'" [attr.stroke-width]="stroke()" stroke-linecap="round"
           [attr.stroke-dasharray]="circumference()" [attr.stroke-dashoffset]="offset()"
-          style="transition: stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1)"
+          style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1)"
         />
       </svg>
       <div class="absolute inset-0 grid place-items-center"><ng-content /></div>

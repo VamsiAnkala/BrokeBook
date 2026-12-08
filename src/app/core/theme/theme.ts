@@ -38,7 +38,7 @@ export class ThemeService {
     void transition.ready.then(() =>
       root.animate(
         { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`] },
-        { duration: 1300, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+        { duration: 700, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
       ),
     );
     void transition.finished.finally(() => root.classList.remove('theme-switching'));
