@@ -4,14 +4,13 @@
   "description": "Track EMIs and subscriptions",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eefaf7",
-  "theme_color": "#eefaf7",
+  "background_color": "#07070b",
+  "theme_color": "#07070b",
   "start_url": "/",
   "scope": "/",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

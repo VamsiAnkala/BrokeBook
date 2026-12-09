@@ -3,8 +3,9 @@
 /*
  * Theme. Every colour comes from the CSS variables below, which switch with <html data-theme="dark|light">.
  * Tailwind's "white" is remapped to the theme's text colour, so classes like text-white/50 and bg-white/10
- * adapt to light mode automatically. Legacy colour names are kept and now point at the Aurora palette:
- *   violet = primary accent (teal)   cyan = sky   mint = success (green)   pink = error   amber = warning
+ * adapt to light mode automatically. Palette is "Obsidian Volt". Legacy colour names are kept and point at it:
+ *   violet = primary accent (acid lime in dark, deep violet in light)   cyan = secondary (hyper-violet in dark, sky in light)
+ *   mint = success   pink = error   amber = warning
  */
 @theme inline {
   --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -23,57 +24,65 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --fg-rgb: 232 252 248;
+  --fg-rgb: 244 244 249;
   --fg: rgb(var(--fg-rgb));
-  --on-accent: #03201c;
-  --page: #03100f;
-  --sheet: #08191a;
-  --c-primary: #2dd4bf;
-  --c-lime: #bef264;
-  --c-sky: #38bdf8;
-  --c-ok: #4ade80;
-  --c-err: #fb7185;
-  --c-warn: #fbbf24;
-  --glass-a: rgb(255 255 255 / 0.09);
-  --glass-b: rgb(255 255 255 / 0.03);
-  --glass-border: rgb(255 255 255 / 0.11);
-  --glass-shadow: 0 12px 40px -14px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --on-accent: #07070b;
+  --page: #07070b;
+  --sheet: #10111a;
+  --c-primary: #c8ff2e;
+  --c-lime: #c8ff2e;
+  --c-sky: #7c5cff;
+  --c-ok: #34d399;
+  --c-err: #ff4d6d;
+  --c-warn: #ffb703;
+  --grad-accent: linear-gradient(135deg, #e6ff80, #c8ff2e 50%, #a3ec12);
+  --glass-a: rgb(255 255 255 / 0.075);
+  --glass-b: rgb(255 255 255 / 0.025);
+  --glass-sheen: rgb(255 255 255 / 0.07);
+  --glass-border: rgb(255 255 255 / 0.1);
+  --glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -26px 34px -30px rgb(124 92 255 / 0.4),
+    0 20px 40px -20px rgb(0 0 0 / 0.85),
+    0 2px 6px rgb(0 0 0 / 0.35);
   --field-bg: rgb(255 255 255 / 0.06);
   --field-border: rgb(255 255 255 / 0.12);
-  --glow: rgb(45 212 191 / 0.55);
-  --aurora-base: radial-gradient(120% 90% at 50% -10%, #0b2f2c 0%, #03100f 62%);
-  --blob-1: rgb(45 212 191 / 0.55);
-  --blob-2: rgb(190 242 100 / 0.3);
-  --blob-3: rgb(56 189 248 / 0.5);
-  --blob-4: rgb(20 184 166 / 0.38);
-  --grain: 0.07;
+  --glow: rgb(200 255 46 / 0.4);
+  --dot: 255 255 255;
+  --dot-faint: 0.07;
+  --dot-lit: 200 255 46;
+  --grain: 0.05;
 }
 
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --fg-rgb: 6 40 44;
+  --fg-rgb: 11 12 20;
   --on-accent: #ffffff;
-  --page: #eefaf7;
-  --sheet: #fbfffe;
-  --c-primary: #0d9488;
-  --c-lime: #65a30d;
-  --c-sky: #0284c7;
+  --page: #f6f7fb;
+  --sheet: #ffffff;
+  --c-primary: #6d28d9;
+  --c-lime: #84cc16;
+  --c-sky: #0ea5e9;
   --c-ok: #15803d;
   --c-err: #e11d48;
   --c-warn: #b45309;
-  --glass-a: rgb(255 255 255 / 0.8);
-  --glass-b: rgb(255 255 255 / 0.55);
-  --glass-border: rgb(6 40 44 / 0.08);
-  --glass-shadow: 0 14px 40px -16px rgb(8 80 76 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.95);
-  --field-bg: rgb(6 40 44 / 0.045);
-  --field-border: rgb(6 40 44 / 0.13);
-  --glow: rgb(13 148 136 / 0.4);
-  --aurora-base: radial-gradient(120% 90% at 50% -10%, #d3f6ec 0%, #eefaf7 62%);
-  --blob-1: rgb(45 212 191 / 0.45);
-  --blob-2: rgb(190 242 100 / 0.55);
-  --blob-3: rgb(125 211 252 / 0.6);
-  --blob-4: rgb(94 234 212 / 0.4);
+  --grad-accent: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #5b21b6);
+  --glass-a: rgb(255 255 255 / 0.92);
+  --glass-b: rgb(255 255 255 / 0.7);
+  --glass-sheen: rgb(255 255 255 / 0.95);
+  --glass-border: rgb(30 20 80 / 0.08);
+  --glass-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -22px 30px -26px rgb(109 40 217 / 0.2),
+    0 18px 38px -20px rgb(40 24 110 / 0.3),
+    0 2px 5px rgb(40 24 110 / 0.06);
+  --field-bg: rgb(11 12 20 / 0.045);
+  --field-border: rgb(11 12 20 / 0.13);
+  --glow: rgb(109 40 217 / 0.35);
+  --dot: 30 20 80;
+  --dot-faint: 0.09;
+  --dot-lit: 109 40 217;
   --grain: 0;
 }
 
@@ -93,28 +102,63 @@ body { -webkit-tap-highlight-color: transparent; }
 /* Routed pages are custom elements (inline by default); make them blocks so they can be animated. */
 main > * { display: block; }
 
-/* ---------- Animated aurora background ---------- */
-.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--aurora-base); }
-.aurora i { position: absolute; display: block; border-radius: 9999px; will-change: transform, opacity; }
-.aurora .b1 { width: 90vmax; height: 90vmax; left: -34vmax; top: -40vmax; background: radial-gradient(circle, var(--blob-1), transparent 62%); animation: drift-a 28s ease-in-out infinite, breathe 15s ease-in-out infinite; }
-.aurora .b2 { width: 80vmax; height: 80vmax; right: -36vmax; top: 6vmax; background: radial-gradient(circle, var(--blob-3), transparent 62%); animation: drift-b 34s ease-in-out infinite, breathe 19s ease-in-out -6s infinite; }
-.aurora .b3 { width: 85vmax; height: 85vmax; left: -22vmax; bottom: -48vmax; background: radial-gradient(circle, var(--blob-2), transparent 62%); animation: drift-c 31s ease-in-out infinite, breathe 17s ease-in-out -11s infinite; }
-.aurora .b4 { width: 70vmax; height: 70vmax; right: -24vmax; bottom: -30vmax; background: radial-gradient(circle, var(--blob-4), transparent 62%); animation: drift-a 40s ease-in-out -14s infinite reverse, breathe 23s ease-in-out -3s infinite; }
-.aurora::after {
-  content: ""; position: absolute; inset: 0; opacity: var(--grain);
+/* ---------- Backdrop: dot grid + pointer spotlight + mood glow ----------
+ * A faint dot grid sits over two slow colour glows. A brighter copy of the grid is revealed only around
+ * the pointer (the spotlight). The glow colours follow the "mood": calm when little is due soon,
+ * amber when a fair share of the month's money is due within a week, crimson when most of it is.
+ * Everything that moves is transform/opacity, so it stays on the GPU. */
+@property --mood-a { syntax: "<color>"; inherits: true; initial-value: rgb(124 92 255 / 0.5); }
+@property --mood-b { syntax: "<color>"; inherits: true; initial-value: rgb(200 255 46 / 0.25); }
+
+.backdrop {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--page);
+  transition: --mood-a 1.6s ease, --mood-b 1.6s ease;
+}
+html[data-theme="dark"] .backdrop[data-mood="calm"] { --mood-a: rgb(124 92 255 / 0.5); --mood-b: rgb(200 255 46 / 0.22); }
+html[data-theme="dark"] .backdrop[data-mood="watch"] { --mood-a: rgb(255 183 3 / 0.42); --mood-b: rgb(124 92 255 / 0.3); }
+html[data-theme="dark"] .backdrop[data-mood="heavy"] { --mood-a: rgb(255 77 109 / 0.5); --mood-b: rgb(255 120 60 / 0.28); }
+.backdrop[data-mood="calm"] { --mood-a: rgb(139 92 246 / 0.28); --mood-b: rgb(132 204 22 / 0.26); }
+.backdrop[data-mood="watch"] { --mood-a: rgb(251 191 36 / 0.34); --mood-b: rgb(139 92 246 / 0.2); }
+.backdrop[data-mood="heavy"] { --mood-a: rgb(244 63 94 / 0.3); --mood-b: rgb(251 146 60 / 0.24); }
+html[data-theme="dark"] .backdrop { background: radial-gradient(120% 80% at 50% -10%, #12122a 0%, var(--page) 60%); }
+
+.backdrop .glow { position: absolute; border-radius: 9999px; will-change: transform, opacity; }
+.backdrop .g1 { width: 95vmax; height: 95vmax; left: -40vmax; top: -48vmax; background: radial-gradient(circle, var(--mood-a), transparent 62%); animation: drift-a 30s ease-in-out infinite, breathe 16s ease-in-out infinite; }
+.backdrop .g2 { width: 85vmax; height: 85vmax; right: -42vmax; bottom: -46vmax; background: radial-gradient(circle, var(--mood-b), transparent 62%); animation: drift-b 36s ease-in-out infinite, breathe 21s ease-in-out -7s infinite; }
+
+.backdrop .dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgb(var(--dot) / var(--dot-faint)) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+/* The spotlight is a window that follows the pointer; its copy of the grid is shifted the opposite way so the dots line up. */
+.backdrop .spot {
+  position: absolute; left: 0; top: 0; width: 560px; height: 560px; overflow: hidden; will-change: transform;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+  transform: translate3d(-9999px, -9999px, 0);
+}
+.backdrop .spot i {
+  position: absolute; left: 0; top: 0; width: 100vw; height: 100dvh; will-change: transform;
+  background-image: radial-gradient(circle, rgb(var(--dot-lit) / 0.95) 1.5px, transparent 2px);
+  background-size: 24px 24px;
+}
+.backdrop .grain {
+  position: absolute; inset: 0; opacity: var(--grain);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 @keyframes drift-a { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(22vmax, 14vmax, 0) scale(1.14); } 66% { transform: translate3d(8vmax, 30vmax, 0) scale(0.94); } }
 @keyframes drift-b { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 40% { transform: translate3d(-26vmax, 18vmax, 0) scale(1.18); } 75% { transform: translate3d(-10vmax, -14vmax, 0) scale(0.92); } }
-@keyframes drift-c { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 30% { transform: translate3d(28vmax, -16vmax, 0) scale(1.12); } 70% { transform: translate3d(12vmax, 10vmax, 0) scale(1.2); } }
 @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* ---------- Surfaces ---------- */
-/* No backdrop-filter here on purpose: cards sit inside pages that fade/slide in, and Chrome/Safari render a
- * backdrop blur inside a fading ancestor as smeared bars. Over the soft aurora the blur was barely visible anyway.
- * Floating surfaces that sit over scrolling content opt in with .glass-blur. */
+/* Layered glass without backdrop-filter: Chrome/Safari render a backdrop blur inside a fading ancestor as smeared bars,
+ * and pages here fade/slide in. Depth comes from a top sheen, an edge highlight, an inner colour glow and stacked shadows.
+ * Floating surfaces that sit over scrolling content opt in to a real blur with .glass-blur. */
 .glass {
-  background: linear-gradient(145deg, var(--glass-a), var(--glass-b));
+  background:
+    linear-gradient(180deg, var(--glass-sheen), transparent 38%),
+    linear-gradient(145deg, var(--glass-a), var(--glass-b));
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
@@ -125,7 +169,7 @@ main > * { display: block; }
 
 /* Gradient text for page titles. Static on purpose: animating text fill repaints every frame and causes jank. */
 .text-gradient {
-  background: linear-gradient(100deg, var(--c-sky), var(--c-primary) 45%, var(--c-lime));
+  background: linear-gradient(100deg, var(--c-primary), var(--c-sky));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -136,7 +180,7 @@ main > * { display: block; }
 .glow-ring { position: relative; }
 .glow-ring::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from var(--angle), transparent 0 55%, var(--c-primary) 70%, var(--c-lime) 82%, var(--c-sky) 92%, transparent 100%);
+  background: conic-gradient(from var(--angle), transparent 0 55%, var(--c-primary) 72%, var(--c-sky) 90%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -169,22 +213,19 @@ select.field option { background: var(--sheet); color: var(--fg); }
 .btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.4; }
 .btn-primary {
-  background: linear-gradient(120deg, var(--c-primary), var(--c-sky) 55%, var(--c-lime));
+  background: var(--grad-accent);
   color: var(--on-accent);
-  box-shadow: 0 10px 28px -10px var(--glow);
+  box-shadow: 0 10px 28px -10px var(--glow), inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
+.bg-accent { background: var(--grad-accent); }
 .btn-ghost { background: rgb(var(--fg-rgb) / 0.08); color: var(--fg); }
 .btn-danger { background: color-mix(in srgb, var(--c-err) 15%, transparent); color: var(--c-err); }
 
 /* ---------- Bottom sheet ---------- */
 @keyframes sheet-in { from { transform: translateY(100%); } }
-@keyframes sheet-out { to { transform: translateY(100%); } }
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes fade-out { to { opacity: 0; } }
 .sheet-in { animation: sheet-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.sheet-out { animation: sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
 .fade-in { animation: fade-in 250ms ease backwards; }
-.fade-out { animation: fade-out 220ms ease forwards; }
 
 /* ---------- Loading, pop, keypad ---------- */
 .shimmer { position: relative; overflow: hidden; background: rgb(var(--fg-rgb) / 0.06); }
@@ -197,6 +238,33 @@ select.field option { background: var(--sheet); color: var(--fg); }
 
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
 .pop { animation: pop 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- Odometer numbers ---------- */
+.odo { display: inline-block; white-space: nowrap; line-height: 1.15; }
+.odo-col { position: relative; display: inline-block; width: 0.62em; overflow: clip; text-align: center; }
+/* An invisible digit in normal flow gives the column its height and text baseline; the real digits roll over it. */
+.odo-ghost { visibility: hidden; }
+.odo-strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1); }
+.odo-strip > span { display: block; }
+
+/* ---------- Card tilt, foil sheen and flip ---------- */
+.tilt {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--lift, 1));
+  transform-style: preserve-3d; will-change: transform;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt[data-active="true"] { transition: transform 90ms linear; }
+.foil {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: var(--glare, 0);
+  background:
+    radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.5), transparent 34%),
+    conic-gradient(from 210deg at var(--gx, 50%) var(--gy, 50%), #ff4d6d, #ffb703, #c8ff2e, #34d399, #38bdf8, #7c5cff, #ff4d6d);
+  transition: opacity 300ms ease;
+}
+.flip { position: relative; display: grid; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(0.34, 1.2, 0.5, 1); }
+.flip[data-flipped="true"] { transform: rotateY(180deg); }
+.flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
 
 .pad-key {
   width: 72px; height: 72px; border-radius: 9999px;
@@ -260,5 +328,6 @@ html.theme-switching::view-transition-new(root) { z-index: 2; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .aurora i { animation: none !important; }
+  .backdrop .glow { animation: none !important; }
+  .odo-strip { transition-duration: 0.01ms !important; }
 }

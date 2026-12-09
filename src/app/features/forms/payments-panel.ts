@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { DataStore } from '../../core/data/data-store';
 import { Installment } from '../../core/data/models';
 import { confetti } from '../../shared/confetti';
+import { haptic } from '../../shared/haptics';
 
 /**
  * Manual payment controls for an EMI or loan, shown in its edit menu. Everyday payments are marked automatically
@@ -57,6 +58,7 @@ export class PaymentsPanel {
   });
 
   protected async markPaid(inst: Installment): Promise<void> {
+    haptic();
     this.busy.set(true);
     const result = await this.store.toggleInstallment(inst);
     this.busy.set(false);
@@ -68,6 +70,7 @@ export class PaymentsPanel {
   }
 
   protected async undoPaid(inst: Installment): Promise<void> {
+    haptic();
     this.busy.set(true);
     await this.store.toggleInstallment(inst);
     this.busy.set(false);

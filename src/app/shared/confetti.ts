@@ -1,4 +1,4 @@
-const COLORS = ['#2dd4bf', '#bef264', '#38bdf8', '#fbbf24', '#fb7185'];
+const COLORS = ['#c8ff2e', '#7c5cff', '#34d399', '#ffb703', '#ff4d6d', '#38bdf8'];
 
 /** One-shot confetti burst on a throwaway canvas. No-op when the user prefers reduced motion. */
 export function confetti(): void {

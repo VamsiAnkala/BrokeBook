@@ -1,39 +1,58 @@
-import { Component, ElementRef, effect, input, signal, untracked } from '@angular/core';
+import { Component, effect, input, signal } from '@angular/core';
 import { inr } from './inr';
 
-/** Animated ₹ counter that eases from its previous value to the new one. */
+export interface OdometerCell {
+  /** Stable across value changes, counted from the right so a digit keeps its column as the number grows. */
+  key: string;
+  digit: number | null;
+  char: string;
+  /** Columns on the right settle first. */
+  delay: number;
+}
+
+/** Splits formatted text such as "₹1,27,768" into rolling digit columns and fixed symbols. */
+export function odometerCells(text: string): OdometerCell[] {
+  const chars = [...text];
+  return chars.map((char, i) => {
+    const fromRight = chars.length - 1 - i;
+    const digit = /\d/.test(char) ? Number(char) : null;
+    return { key: `${digit === null ? 's' : 'd'}${fromRight}`, digit, char, delay: fromRight * 30 };
+  });
+}
+
+/** ₹ amount shown as a mechanical odometer: each digit is a drum that rolls to its new value. */
 @Component({
   selector: 'app-count-up',
-  template: `{{ text() }}`,
+  template: `
+    <span class="odo" role="img" [attr.aria-label]="label()">
+      @for (c of cells(); track c.key) {
+        @if (c.digit === null) {
+          <span aria-hidden="true">{{ c.char }}</span>
+        } @else {
+          <span class="odo-col" aria-hidden="true">
+            <span class="odo-ghost">0</span>
+            <span class="odo-strip" [style.transform]="'translateY(' + c.digit * -10 + '%)'" [style.transition-delay.ms]="c.delay">
+              @for (n of digits; track n) { <span>{{ n }}</span> }
+            </span>
+          </span>
+        }
+      }
+    </span>
+  `,
 })
 export class CountUp {
   readonly value = input.required<number>();
-  readonly duration = input(650);
-  protected readonly text = signal(inr(0));
-  private from = 0;
-  private raf = 0;
+  protected readonly digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  // Starts at zero and rolls up to the real value on the next frame, so the first paint animates too.
+  private readonly shown = signal(0);
+  protected readonly label = () => inr(this.value());
+  protected readonly cells = () => odometerCells(inr(this.shown()));
 
   constructor() {
     effect((onCleanup) => {
       const to = this.value();
-      const duration = this.duration();
-      const from = untracked(() => this.from);
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced || from === to) {
-        this.from = to;
-        this.text.set(inr(to));
-        return;
-      }
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min(1, (now - t0) / duration);
-        const eased = 1 - Math.pow(1 - p, 4);
-        this.from = from + (to - from) * eased;
-        this.text.set(inr(this.from));
-        if (p < 1) this.raf = requestAnimationFrame(tick);
-      };
-      this.raf = requestAnimationFrame(tick);
-      onCleanup(() => cancelAnimationFrame(this.raf));
+      const frame = requestAnimationFrame(() => requestAnimationFrame(() => this.shown.set(to)));
+      onCleanup(() => cancelAnimationFrame(frame));
     });
   }
 }

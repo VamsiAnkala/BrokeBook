@@ -32,11 +32,23 @@ Until step 4 the tables are open to anyone holding the anon key (which is in the
 
 Connect the repo. `netlify.toml` already sets the build command, publish directory and SPA redirect.
 
-## Theme
+## Theme and look
 
-Light mode is the default. The sun/moon button on Home and the login screen switches to dark; the choice is
-remembered per device. All colours live in the CSS variables at the top of `src/styles.css` (`data-theme`
-selects the set), so the palette can be changed in one place.
+"Obsidian Volt": near-black with acid-lime and violet accents in dark mode (the default), deep violet on off-white in
+light mode. The sun/moon button on Home and the login screen switches; the choice is remembered per device. All
+colours live in the CSS variables at the top of `src/styles.css` (`data-theme` selects the set).
+
+- **Background:** a dot grid with a spotlight that follows your pointer or finger, over two slow glows. The glow
+  colour is the "mood": calm when little is due, amber when a quarter or more of the month's outflow is due within a
+  week, crimson when half or more is (`Summary.mood`).
+- **Cards:** tilt and a light sheen follow the pointer; on a phone, tap a card once to allow motion sensors (iOS asks)
+  and it tilts with the gyroscope. Tap a card to flip it and see what is due next on the back.
+- **Motion:** jelly tab highlight, drag-to-dismiss sheets with rubber-band resistance, odometer-style numbers.
+  Everything respects the system "reduce motion" setting.
+- **Haptics:** a short tap on keypad presses, tab switches, flips and payments. Android uses the Vibration API. iOS
+  Safari has none, so a hidden switch control is toggled instead, which plays the system tick on iOS 17.4+ in a
+  tap handler. That is a workaround and not guaranteed.
+- **Icon:** `public/icon-512.png`, `icon-192.png`, `apple-touch-icon.png` and `favicon.ico` come from the Broke Book logo.
 
 ## Loans
 

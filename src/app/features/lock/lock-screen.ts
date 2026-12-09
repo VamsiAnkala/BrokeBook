@@ -1,21 +1,19 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { AppLock } from '../../core/security/app-lock';
+import { Summary } from '../../core/data/summary';
+import { Backdrop } from '../../shared/backdrop';
 import { PinPad } from './pin-pad';
 
 /** Full-screen cover. Asks for the PIN when locked; while merely covered (app in background) it just hides the content. */
 @Component({
   selector: 'app-lock-screen',
-  imports: [PinPad],
+  imports: [PinPad, Backdrop],
   template: `
     <div class="fixed inset-0 z-[60] overflow-y-auto bg-page" role="dialog" aria-modal="true" aria-label="App locked">
-      <div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+      <app-backdrop [mood]="summary.mood()" />
 
       <div class="relative mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 py-10">
-        <div class="mb-6 grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-violet via-cyan to-lime shadow-[0_16px_48px_-10px_var(--glow)]">
-          <svg class="h-10 w-10 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10.5h18M7 15h4" />
-          </svg>
-        </div>
+        <img src="icon-192.png" alt="" width="80" height="80" class="mb-6 h-20 w-20 rounded-3xl shadow-[0_16px_48px_-10px_var(--glow)]" />
 
         @if (lock.locked()) {
           <h1 class="text-gradient text-3xl font-extrabold tracking-tight">Broke Book</h1>
@@ -33,6 +31,7 @@ import { PinPad } from './pin-pad';
 })
 export class LockScreen {
   protected readonly lock = inject(AppLock);
+  protected readonly summary = inject(Summary);
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

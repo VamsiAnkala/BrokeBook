@@ -13,11 +13,7 @@ import { ThemeToggle } from '../../core/theme/theme-toggle';
     <div class="grid min-h-[calc(100dvh-3rem)] place-items-center">
       <div class="w-full">
         <div class="rise mb-8 text-center">
-          <div class="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-violet via-cyan to-lime shadow-[0_16px_48px_-10px_var(--glow)]">
-            <svg class="h-10 w-10 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10.5h18M7 15h4" />
-            </svg>
-          </div>
+          <img src="icon-192.png" alt="" width="80" height="80" class="mx-auto mb-5 h-20 w-20 rounded-3xl shadow-[0_16px_48px_-10px_var(--glow)]" />
           <h1 class="text-gradient text-4xl font-extrabold tracking-tight">Broke Book</h1>
           <p class="mt-1 text-sm text-white/50">Sign in to see your money</p>
         </div>

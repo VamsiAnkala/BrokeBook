@@ -17,7 +17,7 @@ const NETWORK_ICONS: Record<string, string> = {
 @Component({
   selector: 'app-card-face',
   template: `
-    <div class="relative aspect-[1.586] w-full overflow-hidden shadow-2xl [container-type:inline-size]" [style.border-radius]="'1.4rem'" [style.background]="imageUrl() ? '#000' : background()" [style.color]="ink()">
+    <div class="relative isolate aspect-[1.586] w-full overflow-hidden shadow-2xl [container-type:inline-size]" [style.border-radius]="'1.4rem'" [style.background]="imageUrl() ? '#000' : background()" [style.color]="ink()">
       @if (imageUrl(); as url) {
         <img [src]="url" [alt]="name()" class="absolute inset-0 h-full w-full object-cover" (error)="imageFailed.set(design()?.id ?? null)" />
         @if (last4()) {
@@ -48,6 +48,7 @@ const NETWORK_ICONS: Record<string, string> = {
           </div>
         </div>
       }
+      <div class="foil" aria-hidden="true"></div>
     </div>
   `,
 })
@@ -57,7 +58,7 @@ export class CardFace {
   readonly last4 = input<string | null>('');
   readonly network = input('visa');
   /** Used only when the card is not in the catalog. */
-  readonly color = input('#14b8a6');
+  readonly color = input('#7c5cff');
 
   protected readonly design = computed(() => findDesign(this.bank(), this.name()));
   private readonly bankInfo = computed(() => findBank(this.bank()));

@@ -1,4 +1,5 @@
 import { Component, HostListener, computed, input, output, signal } from '@angular/core';
+import { haptic } from '../../shared/haptics';
 
 /** Dots plus a numeric keypad. Emits the PIN once enough digits are entered, then clears itself. */
 @Component({
@@ -47,6 +48,7 @@ export class PinPad {
 
   protected press(digit: string): void {
     if (this.busy() || this.value().length >= this.length()) return;
+    haptic();
     this.edited.emit();
     this.value.update((v) => v + digit);
     if (this.value().length === this.length()) {
@@ -60,6 +62,7 @@ export class PinPad {
   }
 
   protected back(): void {
+    haptic();
     this.edited.emit();
     this.value.update((v) => v.slice(0, -1));
   }

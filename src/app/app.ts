@@ -5,6 +5,9 @@ import { filter, map } from 'rxjs';
 import { Auth } from './core/auth/auth';
 import { Composer } from './core/data/composer';
 import { DataStore } from './core/data/data-store';
+import { Summary } from './core/data/summary';
+import { Backdrop } from './shared/backdrop';
+import { haptic } from './shared/haptics';
 import { AddPicker } from './features/forms/add-picker';
 import { CardForm } from './features/forms/card-form';
 import { EmiForm } from './features/forms/emi-form';
@@ -28,9 +31,9 @@ const TABS = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, AddPicker, CardForm, EmiForm, LoanForm, SubscriptionForm, ShareCard, LockScreen, LockSettings, MoreMenu],
+  imports: [RouterOutlet, RouterLink, Backdrop, AddPicker, CardForm, EmiForm, LoanForm, SubscriptionForm, ShareCard, LockScreen, LockSettings, MoreMenu],
   template: `
-    <div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+    <app-backdrop [mood]="summary.mood()" />
 
     <main #page class="relative mx-auto min-h-dvh max-w-md px-4 pt-[max(1.25rem,env(safe-area-inset-top))]" [class.pb-36]="showChrome()" [class.pb-8]="!showChrome()" [attr.inert]="lock.showOverlay() ? '' : null">
       <router-outlet (activate)="onActivate()" />
@@ -39,15 +42,16 @@ const TABS = [
     @if (showChrome()) {
       <button
         type="button" aria-label="Add"
-        class="app-fab fab-pulse fixed right-[max(1.25rem,calc(50%-12.5rem))] bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.5rem)] z-20 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet via-cyan to-lime text-ink shadow-[0_12px_32px_-6px_var(--glow)] transition duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] hover:scale-105 active:scale-90"
-        (click)="composer.open('picker')"
+        class="app-fab fab-pulse fixed right-[max(1.25rem,calc(50%-12.5rem))] bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.5rem)] z-20 grid h-14 w-14 place-items-center rounded-full bg-accent text-ink shadow-[0_12px_32px_-6px_var(--glow)] transition duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] hover:scale-105 active:scale-90"
+        (click)="haptic(); composer.open('picker')"
       >
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </button>
 
       <nav class="app-nav glass glass-blur fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-[1.75rem] p-1.5">
         <div
-          class="absolute inset-y-1.5 left-1.5 rounded-[1.25rem] bg-gradient-to-br from-violet/30 to-cyan/20 ring-1 ring-white/10 transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+          #pill
+          class="absolute inset-y-1.5 left-1.5 rounded-[1.25rem] bg-gradient-to-br from-violet/30 to-cyan/25 ring-1 ring-white/10 transition-[transform,opacity] duration-[520ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]"
           [style.width]="'calc((100% - 0.75rem) / ' + tabs.length + ')'"
           [style.transform]="'translateX(' + activeIndex() * 100 + '%)'"
           [style.opacity]="activeIndex() < 0 ? 0 : 1"
@@ -55,6 +59,7 @@ const TABS = [
         @for (tab of tabs; track tab.path; let i = $index) {
           <a
             [routerLink]="tab.path"
+            (click)="haptic()"
             class="relative flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition duration-300 active:scale-90"
             [class]="activeIndex() === i ? 'text-white' : 'text-white/50'"
           >
@@ -95,12 +100,15 @@ export class App {
   protected readonly tabs = TABS;
   protected readonly composer = inject(Composer);
   protected readonly store = inject(DataStore);
+  protected readonly summary = inject(Summary);
+  protected readonly haptic = haptic;
   protected readonly lock = inject(AppLock);
   // Injected so the saved theme is applied as soon as the app starts.
   protected readonly theme = inject(ThemeService);
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
+  private readonly pill = viewChild<ElementRef<HTMLElement>>('pill');
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -110,7 +118,8 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  protected readonly showChrome = computed(() => !this.url().startsWith('/login'));
+  // Needs a signed-in user too, so the dock and add button never flash over an empty page before a redirect to /login.
+  protected readonly showChrome = computed(() => this.auth.authenticated() && !this.url().startsWith('/login'));
   protected readonly activeIndex = computed(() => this.tabs.findIndex((t) => this.url().startsWith(t.path)));
 
   /**
@@ -129,6 +138,18 @@ export class App {
   }
 
   constructor() {
+    // Jelly effect: the highlight stretches as it slides to the new tab.
+    let previous = -1;
+    effect(() => {
+      const index = this.activeIndex();
+      const pill = this.pill()?.nativeElement;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (pill && !reduced && previous >= 0 && index >= 0 && index !== previous) {
+        pill.animate({ scale: ['1 1', '1.28 0.9', '1 1'] }, { duration: 520, easing: 'ease-in-out' });
+      }
+      if (pill) previous = index;
+    });
+
     // Remember which way each navigation goes, and that it has not been given a browser view transition yet.
     this.router.events
       .pipe(filter((e): e is NavigationStart => e instanceof NavigationStart), takeUntilDestroyed())

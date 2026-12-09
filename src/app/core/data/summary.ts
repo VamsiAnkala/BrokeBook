@@ -66,6 +66,23 @@ export class Summary {
 
   readonly monthOutflow = computed(() => this.emiThisMonth() + this.subscriptionsThisMonth());
 
+  /** Total falling due in the next 7 days (EMIs and subscriptions). */
+  readonly dueThisWeek = computed(() => {
+    const limit = addDays(startOfDay(new Date()), 7);
+    return this.upcoming()
+      .filter((i) => i.date <= limit)
+      .reduce((sum, i) => sum + i.amount, 0);
+  });
+
+  /**
+   * Drives the background glow. Compares what is due this week with a normal month's outflow:
+   * under a quarter is calm, a quarter to a half is "watch", half or more is "heavy".
+   */
+  readonly mood = computed<'calm' | 'watch' | 'heavy'>(() => {
+    const share = this.dueThisWeek() / Math.max(this.monthOutflow(), 1);
+    return share >= 0.5 ? 'heavy' : share >= 0.25 ? 'watch' : 'calm';
+  });
+
   readonly activeEmiCount = computed(() => this.activeEmiIds().size);
 
   readonly outstandingPrincipal = computed(() =>
@@ -225,7 +242,11 @@ export class Summary {
     return this.store.cards().map((card) => {
       const emis = active
         .filter((e) => e.card_id === card.id)
-        .map((emi) => ({ emi, paid: installments.filter((i) => i.emi_id === emi.id && i.paid_at).length }));
+        .map((emi) => {
+          const mine = installments.filter((i) => i.emi_id === emi.id);
+          const next = mine.filter((i) => !i.paid_at).map((i) => i.due_date).sort()[0] ?? null;
+          return { emi, paid: mine.filter((i) => i.paid_at).length, next };
+        });
       return { card, emis, monthlyEmi: emis.reduce((sum, x) => sum + x.emi.emi_amount, 0) };
     });
   });

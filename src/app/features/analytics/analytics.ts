@@ -12,8 +12,8 @@ import { InrPipe, inrCompact } from '../../shared/inr';
 
 echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
-const PALETTE_DARK = ['#2dd4bf', '#bef264', '#38bdf8', '#fbbf24', '#fb7185', '#a78bfa'];
-const PALETTE_LIGHT = ['#0d9488', '#65a30d', '#0284c7', '#d97706', '#e11d48', '#7c3aed'];
+const PALETTE_DARK = ['#c8ff2e', '#7c5cff', '#34d399', '#ffb703', '#ff4d6d', '#38bdf8'];
+const PALETTE_LIGHT = ['#6d28d9', '#84cc16', '#0ea5e9', '#d97706', '#e11d48', '#0d9488'];
 
 /** Chart colours for the current theme. The charts draw on a canvas, so they cannot read CSS variables. */
 function look(dark: boolean) {

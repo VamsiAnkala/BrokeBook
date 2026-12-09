@@ -3,13 +3,13 @@ import { Injectable, signal } from '@angular/core';
 export type Theme = 'dark' | 'light';
 
 const KEY = 'bb.theme';
-const BAR_COLOR: Record<Theme, string> = { dark: '#03100f', light: '#eefaf7' };
+const BAR_COLOR: Record<Theme, string> = { dark: '#07070b', light: '#f6f7fb' };
 
 type ViewTransitionDoc = Document & {
   startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> };
 };
 
-/** Light/dark mode. Light is the default; a choice you make is remembered on this device. */
+/** Light/dark mode. Dark is the default; a choice you make is remembered on this device. */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   readonly theme = signal<Theme>(read());
@@ -62,8 +62,8 @@ export class ThemeService {
 
 function read(): Theme {
   try {
-    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
+    return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
