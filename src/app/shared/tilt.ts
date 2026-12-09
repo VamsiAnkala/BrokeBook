@@ -5,8 +5,8 @@ type PermissionedOrientation = typeof DeviceOrientationEvent & { requestPermissi
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /**
- * 3D tilt that follows the pointer (or a finger, or the phone's gyroscope), and drives the glare on the card
- * through CSS variables: --rx/--ry tilt, --gx/--gy light position, --glare strength. See .tilt and .foil in styles.css.
+ * 3D tilt that follows the pointer (or a finger, or the phone's gyroscope), through the CSS variables
+ * --rx/--ry (tilt) and --lift (scale). See .tilt in styles.css.
  * iOS asks permission for motion sensors, so the gyroscope is switched on by the first tap on a card.
  */
 @Directive({
@@ -40,22 +40,19 @@ export class Tilt implements OnDestroy {
     const py = clamp((e.clientY - r.top) / r.height, 0, 1) - 0.5;
     this.pointerActive = true;
     this.el.dataset['active'] = 'true';
-    this.apply(-py * 14, px * 16, px + 0.5, py + 0.5, 0.3, 1.02);
+    this.apply(-py * 14, px * 16, 1.02);
   }
 
   protected rest(): void {
     this.pointerActive = false;
     delete this.el.dataset['active'];
-    this.apply(0, 0, 0.5, 0.5, 0, 1);
+    this.apply(0, 0, 1);
   }
 
-  private apply(rx: number, ry: number, gx: number, gy: number, glare: number, lift: number): void {
+  private apply(rx: number, ry: number, lift: number): void {
     const s = this.el.style;
     s.setProperty('--rx', `${rx.toFixed(2)}deg`);
     s.setProperty('--ry', `${ry.toFixed(2)}deg`);
-    s.setProperty('--gx', `${(gx * 100).toFixed(1)}%`);
-    s.setProperty('--gy', `${(gy * 100).toFixed(1)}%`);
-    s.setProperty('--glare', String(glare));
     s.setProperty('--lift', String(lift));
   }
 
@@ -66,7 +63,7 @@ export class Tilt implements OnDestroy {
       this.frame = 0;
       const ry = clamp(gamma, -30, 30) * 0.5;
       const rx = clamp(beta - 45, -30, 30) * -0.5;
-      this.apply(rx, ry, 0.5 + ry / 30, 0.5 - rx / 30, 0.22, 1);
+      this.apply(rx, ry, 1);
     });
   };
 

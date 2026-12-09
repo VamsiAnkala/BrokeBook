@@ -39,7 +39,6 @@ import { Tilt } from '../../shared/tilt';
                   [attr.tabindex]="flipped() === c.card.id ? 0 : -1"
                   (click)="flip(c.card.id)"
                 >
-                  <span class="foil" aria-hidden="true"></span>
                   <span class="flex h-full flex-col justify-between">
                     <span class="flex items-baseline justify-between">
                       <span class="text-[3.4cqw] font-semibold tracking-[0.18em] uppercase opacity-70">Next up</span>

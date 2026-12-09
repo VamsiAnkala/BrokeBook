@@ -48,7 +48,6 @@ const NETWORK_ICONS: Record<string, string> = {
           </div>
         </div>
       }
-      <div class="foil" aria-hidden="true"></div>
     </div>
   `,
 })

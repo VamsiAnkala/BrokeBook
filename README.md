@@ -38,10 +38,10 @@ Connect the repo. `netlify.toml` already sets the build command, publish directo
 light mode. The sun/moon button on Home and the login screen switches; the choice is remembered per device. All
 colours live in the CSS variables at the top of `src/styles.css` (`data-theme` selects the set).
 
-- **Background:** a dot grid with a spotlight that follows your pointer or finger, over two slow glows. The glow
+- **Background:** three slow colour glows drift across the whole screen. The glow
   colour is the "mood": calm when little is due, amber when a quarter or more of the month's outflow is due within a
   week, crimson when half or more is (`Summary.mood`).
-- **Cards:** tilt and a light sheen follow the pointer; on a phone, tap a card once to allow motion sensors (iOS asks)
+- **Cards:** they tilt with the pointer; on a phone, tap a card once to allow motion sensors (iOS asks)
   and it tilts with the gyroscope. Tap a card to flip it and see what is due next on the back.
 - **Motion:** jelly tab highlight, drag-to-dismiss sheets with rubber-band resistance, odometer-style numbers.
   Everything respects the system "reduce motion" setting.
